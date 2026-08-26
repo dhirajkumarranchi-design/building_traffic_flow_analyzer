@@ -191,6 +191,36 @@ footer{padding:14px 24px;border-top:1px solid var(--line);font-family:var(--mono
 .vbarCol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;}
 .vbarBar{width:70%;}
 .vbarLab{font-family:var(--mono);font-size:8.5px;color:var(--ink-soft);margin-top:4px;}
+
+/* Export toolbar */
+.exportBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;padding:10px 12px;background:var(--paper-3);border:1px solid var(--line);}
+.exportBar input[type=text]{flex:1;min-width:200px;font-family:var(--sans);font-size:12.5px;padding:7px 9px;border:1px solid var(--line);background:var(--paper-2);}
+.exportBtn{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:8px 14px;border:1px solid var(--blueprint);background:var(--blueprint);color:#fff;cursor:pointer;white-space:nowrap;}
+.exportBtn.secondary{background:var(--paper-2);color:var(--blueprint-deep);}
+.exportBtn:hover{background:var(--blueprint-deep);border-color:var(--blueprint-deep);}
+.exportBtn.secondary:hover{background:var(--blueprint-tint);}
+
+/* Print / report sheet */
+#printSheet{display:none;}
+.rpt{font-family:var(--sans);color:#101826;}
+.rpt h1{font-size:20px;color:var(--blueprint-deep);margin:0 0 4px;}
+.rpt h2{font-size:14px;color:var(--blueprint);border-bottom:1px solid #ccc;padding-bottom:4px;margin:20px 0 10px;}
+.rptMeta{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:11.5px;}
+.rptMeta td{padding:2px 10px 2px 0;color:var(--ink-soft);}
+.rptMeta td b{color:#101826;}
+table.rptTable{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:6px;}
+table.rptTable th,table.rptTable td{border:1px solid #ccc;padding:5px 8px;text-align:left;}
+table.rptTable th{background:var(--blueprint-tint);}
+.rptFoot{font-size:9.5px;color:var(--ink-soft);margin-top:16px;}
+.rptPageBreak{page-break-before:always; break-before:page; height:0;}
+@media screen{.rptPageBreak{border-top:2px dashed #ccc;margin:24px 0;}}
+
+@media print{
+  body{padding:0;background:#fff;}
+  .sheet{display:none !important;}
+  #printSheet{display:block !important;}
+  @page{size:A4;margin:15mm;}
+}
 .badge{display:inline-block;font-family:var(--mono);font-size:10px;padding:1px 7px;border-radius:9px;text-transform:uppercase;letter-spacing:.04em;}
 .badge.green{background:var(--green-tint);color:var(--green);}
 .badge.amber{background:var(--amber-tint);color:var(--amber);}
@@ -272,10 +302,16 @@ footer{padding:14px 24px;border-top:1px solid var(--line);font-family:var(--mono
 
         <div class="docSection">
           <h2 class="sectionTitle">04 — Occupant Load vs. Egress Width</h2>
-          <p class="lead">Two different numbers, often confused. <b>Occupant Load Factor (OLF)</b> is a code-assigned area-per-person figure (e.g. IBC Table 1004.5) used to compute the legal maximum headcount for the space — it is a ceiling, not a design target, and is normally denser (fewer sf/person) than your comfort/LOS target. <b>Egress width</b> is sized off that occupant load, not off your expected traffic:</p>
+          <p class="lead">Two different numbers, often confused. <b>Occupant Load Factor (OLF)</b> is a code-assigned area-per-person figure (e.g. IBC Table 1004.5) used to compute the legal maximum headcount for the space — it is a ceiling, not a design target, and is normally denser (fewer sf/person) than your comfort/LOS target. Occupant load itself is <b>floored to a whole number of people</b> (Area ÷ OLF, rounded down) — you cannot legally count a fractional person. <b>Egress width</b> is sized off that occupant load, not off your expected traffic:</p>
+          <div class="formula">Occupant Load = FLOOR( Lobby Area ÷ OLF )</div>
           <div class="formula">Required Egress Width (in) = Occupant Load × Width-per-Person Factor</div>
           <div id="egressDiagram"></div>
-          <p class="note">Width-per-person factors and OLF values vary by code edition, sprinkler status, and jurisdiction — the defaults here are typical IBC-style figures for reference. Verify against the applicable local code before treating results as compliant. This check is scoped to the lobby's own occupant load; full-building egress must be verified separately.</p>
+          <p class="lead" style="margin-top:8px">Width-per-person factors and OLF values vary by code edition, sprinkler status, and jurisdiction. Tab 01's <b>Occupant Load Classification</b> selector (next to LOS Target) offers two common reference values as a one-click quick-set for the Code Occupant Load Factor field: <b>Assembly — Standing/Waiting</b> (5 sf/person, a denser, more conservative classification) and <b>Business/Office Area</b> (15.07 sf/person, ≈1.4 sqm — a less dense classification some jurisdictions apply to a reception lobby treated as ordinary business floor area). Which classification legally applies to your specific space is a jurisdiction question — verify locally; the tool does not decide this for you.</p>
+
+          <h3 style="font-size:14px;margin:16px 0 6px;color:var(--ink)">Optional: metric (mm/person) egress check</h3>
+          <p class="lead">Alongside the imperial-style Egress Width Factor check above, Tab 01 offers an optional NBC-style metric check using per-component width factors:</p>
+          <div class="formula">Required Width (mm) = MAX( CEIL( Occupant Load × Factor ÷ 500 ) × 500, 2000 )</div>
+          <p class="lead" style="margin-top:8px">Default factors: <b>10mm/person</b> for staircases, <b>6.5mm/person</b> for corridors and clear door width. Every required width is rounded <b>up</b> to the nearest 500mm module (matching standard door/corridor modular sizing) and floored at a <b>2m (2000mm) minimum</b> at reception level. Available staircase width, corridor/door width, and fire safety door width are all optional inputs — enter them to get a pass/fail margin, or leave them blank to see the required widths only. This check is additive: enabling it does not disable or replace the imperial check.</p>
         </div>
 
         <div class="docSection">
@@ -288,21 +324,69 @@ footer{padding:14px 24px;border-top:1px solid var(--line);font-family:var(--mono
         </div>
 
         <div class="docSection">
-          <h2 class="sectionTitle">06 — Governing Constraint</h2>
-          <p class="lead">Five independent checks run in parallel: reception/turnstile throughput, LOS density, code occupant load, egress width, and lift handling capacity. Each is expressed as a <b>margin</b> — (capacity − demand) ÷ capacity, as a percentage — so they can be compared on one scale, the way a structural engineer compares factors of safety across different failure modes.</p>
+          <h2 class="sectionTitle">06 — Lift Banks, RTT Derivation &amp; the Real-Time Check</h2>
+          <p class="lead">A building rarely has just one undifferentiated pool of lifts. Tab 01 models any number of independent <b>lift banks</b> — a main passenger bank, a jump/express lift to a sky lobby, a basement shuttle — each with its own lift count, car size, RTT, and population served. Every bank is checked on its own; the governing constraint is whichever bank's weakest check is worst overall.</p>
+          <div class="callout"><b>Passenger elevators, fire lifts, and jump lifts are not interchangeable.</b> Fire (firefighting) lifts run as ordinary passenger cars in daily dispatch and count toward a bank's capacity — they only switch to firefighter-only control during an actual fire event, which is outside the scope of this peak-traffic model. Jump/express lifts serve a different, smaller population (only those transferring at a sky lobby) and must be entered as their own bank with its own population — never simply added to the main bank's lift count. Goods/service lifts are excluded entirely: different population, different RTT, usually a separate core reserved for logistics.</p>
+          <p class="lead">Each bank's <b>Population Served</b> can be set three ways: a percentage of total headcount, <b>Car + two-wheeler arrivals only</b> (drawing directly from the Basement Parking group's spaces and occupancy factors — the correct way to model a basement shuttle), or a custom fixed number (useful for a jump lift's sky-lobby zone population). The <b>+ Quick Add: Basement Shuttle</b> button pre-configures a new bank in car+bike mode so you only need to fill in its lift count, capacity, and RTT.</p>
+
+          <h3 style="font-size:14px;margin:16px 0 6px;color:var(--ink)">Deriving RTT instead of assuming it</h3>
+          <p class="lead">RTT depends on how many floors a bank serves, not just a generic "building height." Each bank can either take a typed RTT, or calculate one from first principles:</p>
+          <div class="formula">RTT = 2·H·tv + (S+1)·ts + 2·P·tp</div>
+          <p class="note" style="margin-top:6px">H = expected highest reversal floor (simplified here as ≈80% of floors served) · tv = seconds per floor = floor height ÷ car speed · S = expected probable stops = N×(1−(1−1/N)^P) · ts = door time per stop (input) · P = practical passengers per trip = car capacity × 0.8 · tp = 1.2 sec/passenger boarding/alighting (fixed). This is a planning-stage approximation — a full elevator traffic study refines H and S using manufacturer dispatch data.</p>
+
+          <h3 style="font-size:14px;margin:16px 0 6px;color:var(--ink)">Two different lift checks, on purpose</h3>
+          <p class="lead">Each bank reports <b>two</b> independent margins, and they can disagree:</p>
+          <ul style="margin:6px 0 10px;padding-left:20px;color:var(--ink-2);font-size:14px;line-height:1.6">
+            <li><b>HC5% (industry-benchmark method)</b> — what fraction of the bank's <i>total served population</i> could be moved in the worst 5 minutes. This is the standard, published sizing method and the one most elevator consultants quote first.</li>
+            <li><b>Real-time queue (arrival-rate method)</b> — bank capacity in people/min, compared directly against λ, the rate people are <i>actually arriving</i> at that lift lobby right now (fed from the same peak-hour model that drives the reception queue). This answers a different, complementary question: is a queue visibly forming at this exact moment, independent of how the whole building behaves on average.</li>
+          </ul>
+          <div class="callout amber">Using total building population as "who needs the lift in the next 5 minutes" overstates demand for buildings with a long, spread-out peak, and understates it for buildings with a short, sharp one. The real-time check corrects for this by using the modeled arrival rate directly — it is usually the more revealing of the two, and is why it often — not HC5% — ends up as the governing constraint.</div>
+        </div>
+
+        <div class="docSection">
+          <h2 class="sectionTitle">07 — Governing Constraint</h2>
+          <p class="lead">Every independent check — reception/turnstile throughput, LOS density, code occupant load, egress width, and each lift bank's HC5% and real-time queue — is expressed as a <b>margin</b>: (capacity − demand) ÷ capacity, as a percentage — so they can all be compared on one scale, the way a structural engineer compares factors of safety across different failure modes.</p>
+
           <div class="callout">The system with the <b>lowest margin governs the design</b>. A lobby is never "sized" in isolation — it is sized to its weakest linked system. Positive margin = headroom. Negative margin = that system fails first under the modeled peak.</div>
         </div>
 
         <div class="docSection">
-          <h2 class="sectionTitle">07 — Tab 01 vs. Tab 02: why they disagree</h2>
+          <h2 class="sectionTitle">08 — Tab 01 vs. Tab 02: why they disagree</h2>
           <p class="lead">Tab 01 models concurrent occupancy properly — most of the people who arrive in a 15-minute window pass through in seconds and are never all in the lobby at once. Tab 02 (thumb rule) skips that distinction and multiplies the raw 15-minute arrival volume directly by a target density, which is a deliberately conservative, back-of-envelope simplification. Expect Tab 02 to call for noticeably more area and more lifts than Tab 01 — that gap is the value queuing theory adds, not an error in either tab.</p>
+          <p class="lead">Tab 02's elevator check is no longer a flat assumed ratio either. It now asks directly for <b>Number of Floors Served</b>, which selects an RTT band (≤6 floors → 75s, 7–15 → 110s, 16–30 → 155s, 30+ → 200s), and combines that with a target HC5% to derive a people-per-lift ratio — the same underlying logic as Tab 01's HC5% formula, just collapsed into round numbers for speed. It also asks for <b>Passenger Elevators</b>, <b>Fire Lifts</b> (counted together, since fire lifts run as passenger cars day-to-day), <b>Jump/Express Lifts</b> (shown separately and excluded from the main ratio, since they serve a different zone), and <b>Number of Lift Banks</b> — because how many independent banks share that lift count changes what "enough lifts" looks like floor-plate by floor-plate, even at the thumb-rule level.</p>
+          <p class="lead">Tab 02 also has its own Daily Traffic Profile chart — a simplified single-shift arrival-vs-departure overlay built from its own % Peak Hour, % Busiest 15-min, and Arrival Peak Time inputs, with the same common-peak overlap detection as Tab 01. It is illustrative, not a substitute for Tab 01's PHF-calculated, multi-shift-aware version.</p>
         </div>
 
         <div class="docSection">
-          <h2 class="sectionTitle">08 — Reading the Insights panel</h2>
+          <h2 class="sectionTitle">09 — Reading the Insights panel</h2>
           <p class="lead">Both tabs generate a short <b>Insights</b> block above the detailed tables — a set of plain-language findings written the way a traffic/facilities analyst would summarize a report: a headline verdict, a benchmark comparison for vertical transport, a read on queueing behavior, a density/LOS characterization, the arrival-vs-departure pattern, and a "where to focus next" recommendation.</p>
           <div class="callout">Every line in that panel is <b>generated live from your current inputs</b> — it is not static boilerplate. Move a slider and the wording changes with it. Treat it as a narrated version of the tables below, not a separate source of truth — if the two ever seem to disagree, the tables are the ground truth and the wording should be read more carefully.</div>
           <p class="note">Severity color-coding in the Insights panel follows the same red/amber/green convention as the Margin of Safety chart: red = failing at the modeled peak, amber = tight, green = clear headroom.</p>
+        </div>
+
+        <div class="docSection">
+          <h2 class="sectionTitle">10 — Blank Inputs, Guidelines &amp; Presets</h2>
+          <p class="lead">Every numeric field in both tabs starts <b>empty</b>. What you see in grey inside an empty field — or in a small note beneath it — is a <b>guideline value</b>: a reasonable industry starting point, not a filled-in answer. Calculations always run using your own entries where you've provided them, and fall back to the guideline wherever a field is still blank, so the tool never shows a broken or empty results panel while you're still filling it in.</p>
+          <div class="callout">Grey guideline text is not your data. It is there so the tool is usable immediately and so you can see what a "typical" number looks like — but every governing-constraint finding should be re-checked once your own real figures are in.</div>
+          <p class="lead">Two buttons sit at the bottom of each input panel: <b>Clear All Fields</b> resets everything back to blank/guideline, and <b>Load Example Scenario</b> fills every field with the worked example used throughout this documentation (FSP/BFSI GCC, General/Day India, 9,000 headcount) so you can explore a fully-populated, working scenario immediately. Dropdowns that drive several fields at once — Industry, Shift, Occupant Load Classification — also start unselected; picking one fills in the fields it controls, and you can still override any of them by hand afterward. Adding a second shift or a new lift bank never auto-picks a preset or a percentage split on your behalf — those stay blank until you choose them explicitly.</p>
+        </div>
+
+        <div class="docSection">
+          <h2 class="sectionTitle">11 — Attendance Scenarios: Day 0 / Day 1 / Day 2</h2>
+          <p class="lead">Designed headcount and who actually shows up on a given day are two different numbers, and a lobby sized only for one of them is either badly oversized most days or fails on the days that matter. Tab 01's <b>Attendance Scenario</b> selector runs the entire model against three named cases:</p>
+          <ul style="margin:6px 0 10px;padding-left:20px;color:var(--ink-2);font-size:14px;line-height:1.6">
+            <li><b>Day 0 — Design / Max Capacity (100%, fixed):</b> the full designed headcount, present all at once. The hard ceiling every system must clear — this is what code compliance is checked against.</li>
+            <li><b>Day 1 — Average Attendance:</b> a typical working day, reflecting hybrid/WFH patterns and normal day-to-day absence.</li>
+            <li><b>Day 2 — Peak Attendance:</b> a high-attendance day — all-hands, month-end, a festival return-to-office spike.</li>
+          </ul>
+          <p class="lead">Average and Peak attendance rates are <b>editable peer-industry benchmarks</b>, driven by the selected Industry preset (for example, FSP/BFSI GCC defaults to 75% average / 85% peak) — change the Industry and the guideline rates change with it, or override either rate directly. Design population, car/two-wheeler-derived headcount, and every downstream calculation (reception queue, density, egress, lift banks) scale together by the same attendance rate, so the Daily Traffic Profile chart, the Insights panel, and the exported report all reflect whichever scenario is currently selected.</p>
+          <div class="callout">A <b>Scenario Comparison</b> table above the results always shows all three scenarios side by side with their governing system and margin, regardless of which one is currently selected in detail below — use it to see at a glance whether a system that passes on an average day still holds on a peak one.</div>
+        </div>
+
+        <div class="docSection">
+          <h2 class="sectionTitle">12 — Exporting a Report</h2>
+          <p class="lead">Both tabs have an export toolbar at the top of the results: a project/site name field, <b>Export PDF</b>, and <b>Export Word (.doc)</b>. Both produce the same multi-page report — Executive Summary and Insights first, then (Tab 01 only) the Day 0/1/2 Scenario Comparison, followed by Key Inputs, Detailed Results for every check and lift bank, the Daily Traffic Pattern, and a Methodology Notes page — with real page breaks between sections.</p>
+          <p class="lead">PDF export uses the browser's native print-to-PDF via a dedicated print stylesheet — no external library, so it works the same way "Print" always does in your browser. Word export builds a Word-compatible HTML document with A4 page setup, downloaded as a <code>.doc</code> file that opens directly in Word, Google Docs, or LibreOffice.</p>
         </div>
 
       </div>
@@ -332,11 +416,13 @@ footer{padding:14px 24px;border-top:1px solid var(--line);font-family:var(--mono
   </footer>
 </div>
 
+<div id="printSheet"></div>
+
 <script>
 /* ============================================================
    UTILITIES
 ============================================================ */
-function fmt(n,d=0){ if(!isFinite(n)) return '—'; return n.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function fmt(n,d=0){ if(n==null||!isFinite(n)) return '—'; return n.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d}); }
 function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
 function mulberry32(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 function factorial(n){ let r=1; for(let i=2;i<=n;i++) r*=i; return r; }
@@ -608,11 +694,16 @@ function buildDocIllustrations(){
    field remains individually editable afterward.
 ============================================================ */
 const INDUSTRY_PRESETS={
-  fsp_bfsi:      {label:'FSP / BFSI GCC',              short:'FSP / BFSI GCC',      serviceRate:15, lingerTime:150, carOcc:1.15, bikeOcc:1.05, codeOLF:5},
-  it_tech:       {label:'IT / Tech Services',           short:'IT / Tech Services',  serviceRate:20, lingerTime:90,  carOcc:1.15, bikeOcc:1.05, codeOLF:5},
-  manufacturing: {label:'Manufacturing / Plant',         short:'Manufacturing / Plant',serviceRate:10, lingerTime:180, carOcc:1.20, bikeOcc:1.15, codeOLF:7},
-  corporate_hq:  {label:'Corporate HQ / Mixed-Use',      short:'Corporate HQ',        serviceRate:12, lingerTime:200, carOcc:1.10, bikeOcc:1.00, codeOLF:5},
-  coworking:     {label:'Co-working / Flex Campus',      short:'Co-working / Flex',   serviceRate:18, lingerTime:100, carOcc:1.05, bikeOcc:1.00, codeOLF:5},
+  fsp_bfsi:      {label:'FSP / BFSI GCC',              short:'FSP / BFSI GCC',      serviceRate:15, lingerTime:150, carOcc:1.15, bikeOcc:1.05, codeOLF:5, avgAttendancePct:75, peakAttendancePct:85},
+  it_tech:       {label:'IT / Tech Services',           short:'IT / Tech Services',  serviceRate:20, lingerTime:90,  carOcc:1.15, bikeOcc:1.05, codeOLF:5, avgAttendancePct:70, peakAttendancePct:88},
+  manufacturing: {label:'Manufacturing / Plant',         short:'Manufacturing / Plant',serviceRate:10, lingerTime:180, carOcc:1.20, bikeOcc:1.15, codeOLF:7, avgAttendancePct:85, peakAttendancePct:95},
+  corporate_hq:  {label:'Corporate HQ / Mixed-Use',      short:'Corporate HQ',        serviceRate:12, lingerTime:200, carOcc:1.10, bikeOcc:1.00, codeOLF:5, avgAttendancePct:65, peakAttendancePct:80},
+  coworking:     {label:'Co-working / Flex Campus',      short:'Co-working / Flex',   serviceRate:18, lingerTime:100, carOcc:1.05, bikeOcc:1.00, codeOLF:5, avgAttendancePct:60, peakAttendancePct:90},
+};
+const ATTENDANCE_SCENARIOS={
+  day0:{label:'Day 0 — Design / Max Capacity', pct:100, desc:'Full designed headcount present — the hard upper bound every system must never fail against.'},
+  day1:{label:'Day 1 — Average Attendance',    desc:'A typical working day — hybrid/WFH patterns, normal absence.'},
+  day2:{label:'Day 2 — Peak Attendance',       desc:'A high-attendance day — all-hands, month-end, festival return-to-office.'},
 };
 const SHIFT_PRESETS={
   general_india: {label:'General / Day — India (09:00–18:00)',        short:'General — India',    peakHourPct:60, phf:0.70, arrivalPeakTime:9.00, hoursToDeparturePeak:9.00},
@@ -644,11 +735,13 @@ const T1_GROUPS=[
  ]},
  {name:'Demand — who arrives', fields:[
    {key:'population',label:'Total Headcount',unit:'people',min:500,max:30000,step:100,def:9000},
+   {key:'peakHourPct',label:'% Population in Peak Hour',unit:'%',min:30,max:90,step:1,def:60},
+ ]},
+ {name:'Basement parking — feeds Lift Banks below', noteFn:()=>'Car and two-wheeler arrivals here become available as a "Car + two-wheeler arrivals only" population option for any Lift Bank — use it to model a dedicated basement shuttle.', fields:[
    {key:'carSpaces',label:'Car Parking Spaces',unit:'spaces',min:0,max:5000,step:10,def:1000},
    {key:'carOcc',label:'Car Occupancy Factor',unit:'ppl/car',min:1,max:2,step:0.05,def:1.15,dec:2},
    {key:'bikeSpaces',label:'Two-Wheeler Spaces',unit:'spaces',min:0,max:3000,step:10,def:300},
    {key:'bikeOcc',label:'Two-Wheeler Occupancy',unit:'ppl/bike',min:1,max:1.5,step:0.05,def:1.05,dec:2},
-   {key:'peakHourPct',label:'% Population in Peak Hour',unit:'%',min:30,max:90,step:1,def:60},
  ]},
  {name:'Reception service', fields:[
    {key:'lanes',label:'Reception Lanes / Turnstiles',unit:'lanes',min:1,max:30,step:1,def:10},
@@ -657,29 +750,38 @@ const T1_GROUPS=[
  ]},
  {name:'Physical — space &amp; egress', fields:[
    {key:'lobbyArea',label:'Reception Lobby Area',unit:'sf',min:500,max:20000,step:100,def:5000},
-   {key:'codeOLF',label:'Code Occupant Load Factor',unit:'sf/person',min:2,max:15,step:0.5,def:5,dec:1},
+   {key:'codeOLF',label:'Code Occupant Load Factor',unit:'sf/person',min:2,max:20,step:0.01,def:5,dec:2},
    {key:'egressWidthFactor',label:'Egress Width Factor',unit:'in/person',min:0.15,max:0.3,step:0.01,def:0.20,dec:2},
    {key:'availableEgressWidth',label:'Available Clear Egress Width',unit:'inches',min:24,max:400,step:6,def:180},
- ]},
- {name:'Vertical transport — lifts', fields:[
-   {key:'lifts',label:'Number of Lifts',unit:'lifts',min:1,max:40,step:1,def:10},
-   {key:'carCapacity',label:'Lift Car Capacity',unit:'people',min:6,max:24,step:1,def:13},
-   {key:'rtt',label:'Round Trip Time (RTT)',unit:'sec',min:60,max:220,step:5,def:120},
-   {key:'popServedPct',label:'% Population Served by Bank',unit:'%',min:10,max:100,step:5,def:100},
-   {key:'targetHC5',label:'Target 5-min Handling Capacity',unit:'%',min:8,max:25,step:1,def:13},
  ]},
 ];
 const LOS_SELECT_DEFAULT=7; // LOS C
 
 let T1_STATE={};
-T1_GROUPS.forEach(g=>g.fields.forEach(f=>T1_STATE[f.key]=f.def));
-T1_STATE.losTarget=LOS_SELECT_DEFAULT;
-T1_STATE.industryPreset='fsp_bfsi';
-T1_STATE.shiftPreset='general_india';
-T1_STATE.shiftMix=[{shiftKey:'general_india', pct:100}];
-T1_STATE.phf=0.70;
+T1_GROUPS.forEach(g=>g.fields.forEach(f=>T1_STATE[f.key]=null));
+T1_STATE.losTarget=null;
+T1_STATE.industryPreset='';
+T1_STATE.shiftPreset='';
+T1_STATE.shiftMix=[{shiftKey:'', pct:null}];
+T1_STATE.liftBanks=[{
+  name:'Main Passenger Bank', passengerLifts:null, fireLifts:null, carCapacity:null,
+  rttMode:'direct', rtt:null, floors:null, floorHeight:null, carSpeed:null, doorTime:null,
+  popMode:'pct', popPct:null, customPop:null, bypassReception:false, targetHC5:null
+}];
+T1_STATE.projectName='';
+T1_STATE.phf=null;
 T1_STATE.phfMode='direct'; // 'direct' or 'derived'
-T1_STATE.q1=20; T1_STATE.q2=35; T1_STATE.q3=30; T1_STATE.q4=15; // % of peak hour, per 15-min quarter
+T1_STATE.q1=null; T1_STATE.q2=null; T1_STATE.q3=null; T1_STATE.q4=null; // % of peak hour, per 15-min quarter
+T1_STATE.attendanceScenario='day2'; // 'day0'|'day1'|'day2'
+T1_STATE.avgAttendancePct=null;
+T1_STATE.peakAttendancePct=null;
+T1_STATE.metricEgressEnabled=false;
+T1_STATE.stairWidthFactor=null;
+T1_STATE.corridorWidthFactor=null;
+T1_STATE.availableStairWidth=null;
+T1_STATE.availableCorridorWidth=null;
+T1_STATE.fireDoorWidth=null;
+T1_STATE.olfClassification='';
 
 /* ============================================================
    FIELD CONFIG — TAB 2 (thumb rule)
@@ -687,6 +789,8 @@ T1_STATE.q1=20; T1_STATE.q2=35; T1_STATE.q3=30; T1_STATE.q4=15; // % of peak hou
 const T2_GROUPS=[
  {name:'Population &amp; peak (thumb)', fields:[
    {key:'population',label:'Total Headcount',unit:'people',min:500,max:30000,step:100,def:9000},
+   {key:'arrivalPeakTimeThumb',label:'Arrival Peak Time',unit:'24h clock',min:0,max:23.75,step:0.25,def:9.00,dec:2,formatFn:v=>'≈ '+formatClock(v)},
+   {key:'hoursToDeparturePeakThumb',label:'Hours to Departure Peak',unit:'hours',min:0.25,max:16,step:0.25,def:9.00,dec:2,formatFn:v=>'≈ '+fmtDuration(v)},
    {key:'peakHourPct',label:'% Arriving in Peak Hour',unit:'%',min:40,max:90,step:5,def:70},
    {key:'sub15Pct',label:'% of Peak Hour in Busiest 15-min',unit:'%',min:15,max:50,step:5,def:30},
  ]},
@@ -696,20 +800,34 @@ const T2_GROUPS=[
  ]},
  {name:'Reception lanes rule', fields:[
    {key:'laneRate',label:'Assumed Throughput per Lane',unit:'ppl/min',min:5,max:20,step:1,def:10},
-   {key:'actualLanes',label:'Actual Reception Lanes',unit:'lanes',min:1,max:30,step:1,def:10},
+   {key:'actualLanes',label:'Number of Turnstile Lanes',unit:'lanes',min:1,max:30,step:1,def:10},
  ]},
- {name:'Elevator rule', fields:[
-   {key:'elevatorRatio',label:'Rule-of-Thumb Ratio',unit:'ppl/lift',min:100,max:300,step:25,def:175},
-   {key:'actualLifts',label:'Actual Number of Lifts',unit:'lifts',min:1,max:40,step:1,def:10},
+ {name:'Elevator rule — floor-count driven', fields:[
+   {key:'buildingFloors',label:'Number of Floors Served',unit:'floors',min:2,max:80,step:1,def:12},
+   {key:'targetHC5Thumb',label:'Target 5-min Handling Capacity',unit:'%',min:8,max:25,step:1,def:13},
+   {key:'liftBankCount',label:'Number of Lift Banks',unit:'banks',min:1,max:6,step:1,def:1},
+   {key:'actualPassengerLifts',label:'Passenger Elevators',unit:'lifts',min:0,max:40,step:1,def:8},
+   {key:'actualFireLifts',label:'Fire Lifts (dual-mode, counted)',unit:'lifts',min:0,max:10,step:1,def:2},
+   {key:'actualJumpLifts',label:'Jump / Express Lifts (separate zone)',unit:'lifts',min:0,max:10,step:1,def:0},
  ]},
 ];
 let T2_STATE={};
-T2_GROUPS.forEach(g=>g.fields.forEach(f=>T2_STATE[f.key]=f.def));
-T2_STATE.shiftPreset='general_india';
+T2_GROUPS.forEach(g=>g.fields.forEach(f=>T2_STATE[f.key]=null));
+T2_STATE.shiftPreset='';
+T2_STATE.projectName='';
+T2_STATE.attendanceScenario='day2';
+T2_STATE.avgAttendancePct=null;
+T2_STATE.peakAttendancePct=null;
 
 /* ============================================================
    INPUT PANEL RENDERER (config-driven)
 ============================================================ */
+function withGuides(state,groups){
+  const eff={...state};
+  groups.forEach(g=>g.fields.forEach(f=>{ if(eff[f.key]==null) eff[f.key]=f.def; }));
+  return eff;
+}
+
 function buildPanel(container,groups,state,onChange,extraFactory,topExtraFactory){
   container.innerHTML='';
   if(topExtraFactory) container.appendChild(topExtraFactory());
@@ -724,38 +842,65 @@ function buildPanel(container,groups,state,onChange,extraFactory,topExtraFactory
       const field=document.createElement('div'); field.className='field';
       field.innerHTML=`<label>${f.label} <span class="unit">${f.unit}</span></label>`;
       const row=document.createElement('div'); row.className='fieldRow';
-      const range=document.createElement('input'); range.type='range'; range.min=f.min; range.max=f.max; range.step=f.step; range.value=state[f.key];
-      const num=document.createElement('input'); num.type='number'; num.min=f.min; num.max=f.max; num.step=f.step; num.value= f.dec? Number(state[f.key]).toFixed(f.dec) : state[f.key];
-      range.addEventListener('input',()=>{ state[f.key]=parseFloat(range.value); num.value= f.dec? state[f.key].toFixed(f.dec): state[f.key]; onChange(); });
-      num.addEventListener('input',()=>{ let v=parseFloat(num.value); if(isNaN(v))return; v=clamp(v,f.min,f.max); state[f.key]=v; range.value=v; onChange(); });
+      const range=document.createElement('input'); range.type='range'; range.min=f.min; range.max=f.max; range.step=f.step;
+      const num=document.createElement('input'); num.type='number'; num.min=f.min; num.max=f.max; num.step=f.step;
+      const cap=document.createElement('div'); cap.className='note guideCap'; cap.style.marginTop='2px';
+      const sync=()=>{
+        const v=state[f.key];
+        range.value=(v==null?f.def:v);
+        num.value=(v==null?'':(f.dec?Number(v).toFixed(f.dec):v));
+        num.placeholder=f.dec?Number(f.def).toFixed(f.dec):f.def;
+        num.classList.toggle('isGuideValue', v==null);
+        if(f.formatFn){ cap.textContent=f.formatFn(v==null?f.def:v)+(v==null?'  (guideline)':''); }
+        else if(v==null){ cap.textContent='Guideline: '+(f.dec?Number(f.def).toFixed(f.dec):f.def)+(f.unit?(' '+f.unit):''); }
+        else { cap.textContent=''; }
+      };
+      sync();
+      range.addEventListener('input',()=>{ state[f.key]=parseFloat(range.value); sync(); onChange(); });
+      num.addEventListener('input',()=>{
+        if(num.value===''){ state[f.key]=null; }
+        else { let v=parseFloat(num.value); if(!isNaN(v)) state[f.key]=clamp(v,f.min,f.max); }
+        sync(); onChange();
+      });
       row.appendChild(range); row.appendChild(num);
       field.appendChild(row);
-      if(f.formatFn){
-        const cap=document.createElement('div'); cap.className='note'; cap.style.marginTop='2px';
-        cap.textContent=f.formatFn(state[f.key]);
-        field.appendChild(cap);
-        const updateCap=()=>{ cap.textContent=f.formatFn(state[f.key]); };
-        range.addEventListener('input',updateCap);
-        num.addEventListener('input',updateCap);
-      }
+      field.appendChild(cap);
       gEl.appendChild(field);
     });
     container.appendChild(gEl);
   });
   if(extraFactory) container.appendChild(extraFactory());
-  const resetBtn=document.createElement('button'); resetBtn.className='resetBtn'; resetBtn.textContent='Reset to Default Scenario';
-  resetBtn.addEventListener('click',()=>{
+  const btnRow=document.createElement('div'); btnRow.style.cssText='display:flex;gap:8px;margin-top:6px;';
+  const clearBtn=document.createElement('button'); clearBtn.className='resetBtn'; clearBtn.style.background='var(--ink-soft)'; clearBtn.textContent='Clear All Fields';
+  const loadBtn=document.createElement('button'); loadBtn.className='resetBtn'; loadBtn.textContent='Load Example Scenario';
+  clearBtn.addEventListener('click',()=>{
+    groups.forEach(g=>g.fields.forEach(f=>state[f.key]=null));
+    if(state.losTarget!==undefined) state.losTarget=null;
+    if(state.industryPreset!==undefined) state.industryPreset='';
+    if(state.shiftPreset!==undefined) state.shiftPreset='';
+    if(state.phfMode!==undefined){ state.phfMode='direct'; state.phf=null; state.q1=null; state.q2=null; state.q3=null; state.q4=null; }
+    if(state.shiftMix!==undefined){ state.shiftMix=[{shiftKey:'', pct:null}]; }
+    if(state.liftBanks!==undefined){ state.liftBanks=[{name:'Main Passenger Bank',passengerLifts:null,fireLifts:null,carCapacity:null,rttMode:'direct',rtt:null,floors:null,floorHeight:null,carSpeed:null,doorTime:null,popMode:'pct',popPct:null,customPop:null,bypassReception:false,targetHC5:null}]; }
+    if(state.attendanceScenario!==undefined){ state.attendanceScenario='day2'; state.avgAttendancePct=null; state.peakAttendancePct=null; }
+    buildPanel(container,groups,state,onChange,extraFactory,topExtraFactory);
+    onChange();
+    if(typeof updateTitleMeta==='function') updateTitleMeta();
+  });
+  loadBtn.addEventListener('click',()=>{
     groups.forEach(g=>g.fields.forEach(f=>state[f.key]=f.def));
     if(state.losTarget!==undefined) state.losTarget=LOS_SELECT_DEFAULT;
     if(state.industryPreset!==undefined) state.industryPreset='fsp_bfsi';
     if(state.shiftPreset!==undefined) state.shiftPreset='general_india';
     if(state.phfMode!==undefined){ state.phfMode='direct'; state.phf=SHIFT_PRESETS.general_india.phf; state.q1=20; state.q2=35; state.q3=30; state.q4=15; }
     if(state.shiftMix!==undefined){ state.shiftMix=[{shiftKey:'general_india', pct:100}]; }
+    if(state.liftBanks!==undefined){ state.liftBanks=[{name:'Main Passenger Bank',passengerLifts:8,fireLifts:2,carCapacity:13,rttMode:'direct',rtt:120,floors:12,floorHeight:3.6,carSpeed:2.0,doorTime:8,popMode:'pct',popPct:100,customPop:1000,bypassReception:false,targetHC5:13}]; }
+    if(state.attendanceScenario!==undefined){ state.attendanceScenario='day2'; state.avgAttendancePct=(INDUSTRY_PRESETS.fsp_bfsi||{}).avgAttendancePct||75; state.peakAttendancePct=(INDUSTRY_PRESETS.fsp_bfsi||{}).peakAttendancePct||85; }
     buildPanel(container,groups,state,onChange,extraFactory,topExtraFactory);
     onChange();
     if(typeof updateTitleMeta==='function') updateTitleMeta();
   });
-  container.appendChild(resetBtn);
+  btnRow.appendChild(clearBtn); btnRow.appendChild(loadBtn);
+  container.appendChild(btnRow);
 }
 
 /* ============================================================
@@ -781,19 +926,20 @@ function trapezoidValueAt(relMin,p){
   return p.shoulder*0.5;
 }
 function buildDayProfile(s){
+  const population = s.population??9000;
   const mix = (s.shiftMix && s.shiftMix.length) ? s.shiftMix : [{shiftKey:s.shiftPreset||'general_india', pct:100}];
-  const totalPct = mix.reduce((sum,m)=>sum+m.pct,0) || 100;
+  const totalPct = mix.reduce((sum,m)=>sum+(m.pct??100),0) || 100;
   const singleShift = mix.length===1;
 
   const shiftCurves = mix.map(m=>{
     const preset = SHIFT_PRESETS[m.shiftKey] || SHIFT_PRESETS.general_india;
-    const popShare = s.population * (m.pct/totalPct);
+    const popShare = population * ((m.pct??100)/totalPct);
     // Single shift: respect the user's own PHF-mode / peak-hour overrides (unchanged prior behavior).
     // Multiple shifts: each shift uses its own preset's timing & PHF — no per-shift override UI.
-    const peakHourPct = singleShift ? s.peakHourPct : preset.peakHourPct;
+    const peakHourPct = singleShift ? (s.peakHourPct??preset.peakHourPct) : preset.peakHourPct;
     const phf = singleShift ? getEffectivePHF(s) : preset.phf;
-    const arrivalPeakTime = singleShift ? s.arrivalPeakTime : preset.arrivalPeakTime;
-    const hoursToDeparturePeak = singleShift ? s.hoursToDeparturePeak : preset.hoursToDeparturePeak;
+    const arrivalPeakTime = singleShift ? (s.arrivalPeakTime??preset.arrivalPeakTime) : preset.arrivalPeakTime;
+    const hoursToDeparturePeak = singleShift ? (s.hoursToDeparturePeak??preset.hoursToDeparturePeak) : preset.hoursToDeparturePeak;
 
     const PHV = popShare * (peakHourPct/100);
     const arrParams = computeTrapezoidParams(PHV, phf);
@@ -839,25 +985,84 @@ function analyzeOverlap(bins){
 ============================================================ */
 function getEffectivePHF(s){
   if(s.phfMode==='derived'){
-    const sum=s.q1+s.q2+s.q3+s.q4;
-    const maxQ=Math.max(s.q1,s.q2,s.q3,s.q4);
+    const q1=s.q1??20, q2=s.q2??35, q3=s.q3??30, q4=s.q4??15;
+    const sum=q1+q2+q3+q4;
+    const maxQ=Math.max(q1,q2,q3,q4);
     if(sum<=0) return 0.5;
     return clamp(1/(4*(maxQ/sum)), 0.25, 1.0);
   }
-  return s.phf;
+  return s.phf??0.70;
+}
+
+/* ============================================================
+   RTT — either typed directly, or derived from floors served,
+   floor height, car speed, door time, and car capacity.
+   RTT = 2·H·tv + (S+1)·ts + 2·P·tp   (simplified planning-stage form)
+============================================================ */
+function deriveRTT(bank){
+  const N=Math.max(bank.floors??12,2);
+  const CC=bank.carCapacity??13;
+  const P=CC*0.8; // practical passengers per trip
+  const S=N*(1-Math.pow(1-1/N,P)); // expected probable stops
+  const H=N*0.8; // simplified expected highest reversal floor (planning-stage approximation)
+  const floorHeight=bank.floorHeight??3.6, carSpeed=bank.carSpeed??2.0, doorTime=bank.doorTime??8;
+  const tv=floorHeight/Math.max(carSpeed,0.1); // sec per floor
+  const tp=1.2; // sec per passenger, fixed
+  return 2*H*tv + (S+1)*doorTime + 2*P*tp;
+}
+function getBankRTT(bank){ return bank.rttMode==='derived' ? deriveRTT(bank) : (bank.rtt??120); }
+function getBankPopulation(bank,ctx){
+  if(bank.popMode==='carbike') return ctx.carPeople+ctx.bikePeople;
+  if(bank.popMode==='custom') return Math.max(bank.customPop??1000,1);
+  return ctx.population*((bank.popPct??100)/100);
+}
+function getBankLambda(bank,ctx){
+  if(bank.popMode==='carbike') return ctx.lambdaTotal*ctx.bypassFraction;
+  if(bank.popMode==='custom') return ctx.lambdaTotal*Math.min((bank.customPop??1000)/Math.max(ctx.population,1),1);
+  return ctx.lambdaTotal*((bank.popPct??100)/100);
+}
+function computeBank(bank,ctx){
+  const passengerLifts=bank.passengerLifts??8, fireLifts=bank.fireLifts??2, carCapacity=bank.carCapacity??13, targetHC5=bank.targetHC5??13;
+  const totalLifts=passengerLifts+fireLifts;
+  const rtt=Math.max(getBankRTT(bank),10);
+  const population=getBankPopulation(bank,ctx);
+  const lambdaBank=getBankLambda(bank,ctx);
+  const interval=rtt/Math.max(totalLifts,1);
+  const hc5=(100*totalLifts*carCapacity*300)/(rtt*Math.max(population,1));
+  const bankCapacity=(totalLifts*carCapacity*60)/rtt; // ppl/min
+  const rho=lambdaBank/bankCapacity;
+  const marginHC=((hc5-targetHC5)/targetHC5)*100;
+  const marginInterval=((30-interval)/30)*100;
+  const marginHC5Combined=Math.min(marginHC,marginInterval);
+  const marginRealtime=((bankCapacity-lambdaBank)/bankCapacity)*100;
+  return {name:bank.name,totalLifts,rtt,population,lambdaBank,interval,hc5,bankCapacity,rho,
+          marginHC,marginInterval,marginHC5Combined,marginRealtime};
 }
 
 /* ============================================================
    TAB 1 — CALCULATION
 ============================================================ */
-function computeTab1(s){
-  const carPeople=s.carSpaces*s.carOcc, bikePeople=s.bikeSpaces*s.bikeOcc;
+function computeTab1(rawS){
+  const s=withGuides(rawS,T1_GROUPS);
+  s.losTarget = s.losTarget ?? LOS_SELECT_DEFAULT;
+  const attendanceRate = rawS.attendanceScenario==='day0' ? 100
+    : rawS.attendanceScenario==='day1' ? (rawS.avgAttendancePct??(INDUSTRY_PRESETS[rawS.industryPreset]||{}).avgAttendancePct??75)
+    : (rawS.peakAttendancePct??(INDUSTRY_PRESETS[rawS.industryPreset]||{}).peakAttendancePct??85);
+  s.population = s.population*(attendanceRate/100);
+  const carPeople=(s.carSpaces*s.carOcc)*(attendanceRate/100), bikePeople=(s.bikeSpaces*s.bikeOcc)*(attendanceRate/100);
   const otherPeople=Math.max(0,s.population-carPeople-bikePeople);
 
   const dp=buildDayProfile(s); // single source of truth for arrival timing, single- or multi-shift
-  const lambda=Math.max(...dp.bins.map(b=>b.arrival));
+  const lambdaTotal=Math.max(...dp.bins.map(b=>b.arrival));
   const PHV=dp.PHV;
-  const V15=lambda*15;
+  const V15=lambdaTotal*15;
+
+  // A bank whose population is "car + two-wheeler arrivals" can optionally badge in at that bank
+  // (bypassing the reception queue) while still physically routing through the lobby otherwise.
+  const bypassFraction = s.population>0 ? clamp((carPeople+bikePeople)/s.population,0,1) : 0;
+  const banks = (s.liftBanks&&s.liftBanks.length) ? s.liftBanks : [{name:'Main Passenger Bank',passengerLifts:8,fireLifts:2,carCapacity:13,rttMode:'direct',rtt:120,floors:12,floorHeight:3.6,carSpeed:2.0,doorTime:8,popMode:'pct',popPct:100,customPop:1000,bypassReception:false,targetHC5:13}];
+  const anyBypass = banks.some(b=>b.popMode==='carbike'&&b.bypassReception);
+  const lambda = anyBypass ? lambdaTotal*(1-bypassFraction) : lambdaTotal; // reception-bound rate
 
   const mu=s.serviceRate, c=s.lanes;
   const a=lambda/mu, rho=a/c;
@@ -870,40 +1075,78 @@ function computeTab1(s){
   const Ltotal= stable ? (Lservice+Llinger) : Infinity;
 
   const density= stable ? s.lobbyArea/Ltotal : 0;
-  const occupantLoadMax=s.lobbyArea/s.codeOLF;
+  const occupantLoadMax=Math.floor(s.lobbyArea/s.codeOLF);
   const requiredEgressWidth=occupantLoadMax*s.egressWidthFactor;
   const egressMargin=((s.availableEgressWidth-requiredEgressWidth)/s.availableEgressWidth)*100;
 
-  const popServed=s.population*(s.popServedPct/100);
-  const interval=s.rtt/s.lifts;
-  const hc5=(100*s.lifts*s.carCapacity*300)/(s.rtt*popServed);
+  // Optional metric (mm/person) egress check — stair & corridor/door width factors, rounded to 500mm modules, 2m minimum.
+  let metricEgress=null;
+  if(rawS.metricEgressEnabled){
+    const stairFactor=rawS.stairWidthFactor??10;
+    const corridorFactor=rawS.corridorWidthFactor??6.5;
+    const round500=(mm)=>Math.max(Math.ceil(mm/500)*500, 2000);
+    const requiredStairWidth=round500(occupantLoadMax*stairFactor);
+    const requiredCorridorWidth=round500(occupantLoadMax*corridorFactor);
+    const availStair=rawS.availableStairWidth, availCorr=rawS.availableCorridorWidth;
+    const marginStair = availStair!=null ? ((availStair-requiredStairWidth)/availStair)*100 : null;
+    const marginCorr = availCorr!=null ? ((availCorr-requiredCorridorWidth)/availCorr)*100 : null;
+    metricEgress={stairFactor,corridorFactor,requiredStairWidth,requiredCorridorWidth,availStair,availCorr,marginStair,marginCorr,fireDoorWidth:rawS.fireDoorWidth};
+  }
+
+  // Vertical transport — one or more independent lift banks (main passenger, jump/express, basement, ...)
+  const ctx={population:s.population,carPeople,bikePeople,lambdaTotal,bypassFraction};
+  const bankResults = banks.map(b=>computeBank(b,ctx));
 
   const marginReception=((c*mu-lambda)/(c*mu))*100;
   const marginDensity= stable ? ((density-s.losTarget)/s.losTarget)*100 : -100;
   const marginCode= stable ? ((occupantLoadMax-Ltotal)/occupantLoadMax)*100 : -100;
   const marginEgress=egressMargin;
-  const marginElevHC=((hc5-s.targetHC5)/s.targetHC5)*100;
-  const marginElevInterval=((30-interval)/30)*100;
-  const marginElevator=Math.min(marginElevHC,marginElevInterval);
 
   const checks=[
     {name:'Reception / Turnstiles',margin:marginReception,detail:`${fmt(c*mu)} ppl/min capacity vs ${fmt(lambda,1)} ppl/min demand`},
     {name:'Lobby Density (LOS)',margin:marginDensity,detail: stable? `${fmt(density,1)} sf/person actual vs ${fmt(s.losTarget,1)} target`:'queue unstable'},
     {name:'Code Occupant Load',margin:marginCode,detail: stable? `${fmt(Ltotal)} at peak vs ${fmt(occupantLoadMax)} legal max`:'queue unstable'},
     {name:'Egress Width',margin:marginEgress,detail:`${fmt(s.availableEgressWidth)} in available vs ${fmt(requiredEgressWidth)} in required`},
-    {name:'Lift Handling Capacity',margin:marginElevator,detail:`HC5 ${fmt(hc5,1)}% vs target ${fmt(s.targetHC5,1)}% · interval ${fmt(interval,1)}s`},
   ];
+  bankResults.forEach(br=>{
+    checks.push({name:`${br.name} — HC5%`,margin:br.marginHC5Combined,detail:`HC5 ${fmt(br.hc5,1)}% · interval ${fmt(br.interval,1)}s`});
+    checks.push({name:`${br.name} — Real-time Queue`,margin:br.marginRealtime,detail:`${fmt(br.bankCapacity,1)} ppl/min capacity vs ${fmt(br.lambdaBank,1)} ppl/min arriving`});
+  });
+  if(metricEgress){
+    if(metricEgress.marginStair!=null) checks.push({name:'Staircase Width (metric)',margin:metricEgress.marginStair,detail:`${fmt(metricEgress.availStair)}mm available vs ${fmt(metricEgress.requiredStairWidth)}mm required`});
+    if(metricEgress.marginCorr!=null) checks.push({name:'Corridor/Door Width (metric)',margin:metricEgress.marginCorr,detail:`${fmt(metricEgress.availCorr)}mm available vs ${fmt(metricEgress.requiredCorridorWidth)}mm required`});
+  }
   checks.sort((x,y)=>x.margin-y.margin);
 
-  return {carPeople,bikePeople,otherPeople,PHV,V15,lambda,a,c,mu,rho,erl,Wq,W,Lservice,Llinger,Ltotal,stable,
-          density,occupantLoadMax,requiredEgressWidth,egressMargin,popServed,interval,hc5,
-          marginReception,marginDensity,marginCode,marginEgress,marginElevHC,marginElevInterval,marginElevator,checks};
+  return {carPeople,bikePeople,otherPeople,PHV,V15,lambda,lambdaTotal,bypassFraction,anyBypass,a,c,mu,rho,erl,Wq,W,Lservice,Llinger,Ltotal,stable,attendanceRate,designPopulation:rawS.population??9000,dayProfile:dp,
+          density,occupantLoadMax,requiredEgressWidth,egressMargin,bankResults,metricEgress,
+          marginReception,marginDensity,marginCode,marginEgress,checks};
 }
 
 /* ============================================================
    TAB 2 — CALCULATION (thumb rule)
 ============================================================ */
-function computeTab2(s){
+function buildDayProfileTab2(s){
+  const population=s.population??9000;
+  const peakHourPct=s.peakHourPct??70, sub15Pct=s.sub15Pct??30;
+  const start=s.arrivalPeakTimeThumb??9.0, hoursToDep=s.hoursToDeparturePeakThumb??9.0;
+  const PHV=population*(peakHourPct/100);
+  const effPHF=100/(4*sub15Pct); // equivalent PHF implied by the busiest-15-min percentage
+  const arrParams=computeTrapezoidParams(PHV,effPHF);
+  const depPHF=clamp(effPHF*0.78,0.40,0.95);
+  const depParams=computeTrapezoidParams(PHV,depPHF);
+  const end=start+hoursToDep;
+  const winStart=start-1.25, winEnd=end+1.25;
+  const bins=[];
+  for(let t=winStart;t<=winEnd+1e-6;t+=5/60){
+    const relArr=(t-start)*60, relDep=(t-end)*60;
+    bins.push({t, arrival:Math.max(trapezoidValueAt(relArr,arrParams),0), departure:Math.max(trapezoidValueAt(relDep,depParams),0)});
+  }
+  return {bins,start,end,PHV};
+}
+
+function computeTab2(rawS){
+  const s=withGuides(rawS,T2_GROUPS);
   const PHV=s.population*(s.peakHourPct/100);
   const V15=PHV*(s.sub15Pct/100);
   const lambda=V15/15;
@@ -912,22 +1155,197 @@ function computeTab2(s){
   const requiredLanes=Math.ceil(lambda/s.laneRate);
   const laneCapacity=s.actualLanes*s.laneRate;
   const laneMargin=((laneCapacity-lambda)/laneCapacity)*100;
-  const requiredLifts=Math.ceil(s.population/s.elevatorRatio);
-  const liftMargin=((s.actualLifts-requiredLifts)/s.actualLifts)*100;
-  return {PHV,V15,lambda,requiredArea,areaMargin,requiredLanes,laneCapacity,laneMargin,requiredLifts,liftMargin};
+
+  // Elevator ratio derived from floor count (→ RTT thumb-band) and HC5% target, rather than assumed flat.
+  const N=Math.max(s.buildingFloors,2);
+  let rttThumb;
+  if(N<=6) rttThumb=75;
+  else if(N<=15) rttThumb=110;
+  else if(N<=30) rttThumb=155;
+  else rttThumb=200;
+  const CC_PRACTICAL=13*0.8; // standard 13-person car, 80% practical loading — fixed thumb-rule assumption
+  const elevatorRatio=(100*CC_PRACTICAL*300)/(rttThumb*s.targetHC5Thumb);
+
+  const actualMainLifts=s.actualPassengerLifts+s.actualFireLifts; // fire lifts count in normal operation
+  const requiredLifts=Math.ceil(s.population/elevatorRatio);
+  const liftMargin=((actualMainLifts-requiredLifts)/Math.max(actualMainLifts,1))*100;
+  const liftsPerBank=actualMainLifts/Math.max(s.liftBankCount,1);
+  const requiredPerBank=requiredLifts/Math.max(s.liftBankCount,1);
+
+  const dayProfile=buildDayProfileTab2(s);
+
+  return {PHV,V15,lambda,requiredArea,areaMargin,requiredLanes,laneCapacity,laneMargin,
+          rttThumb,elevatorRatio,actualMainLifts,requiredLifts,liftMargin,liftsPerBank,requiredPerBank,dayProfile};
 }
 
 /* ============================================================
    RENDER TAB 1
 ============================================================ */
+/* ============================================================
+   EXPORT — PDF (print stylesheet) & Word (HTML-compatible .doc)
+============================================================ */
+function escapeHtml(str){ const d=document.createElement('div'); d.textContent=str==null?'':String(str); return d.innerHTML; }
+
+function buildReportHTML(tab){
+  const dateStr=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+  if(tab==='tab1'){
+    const s=T1_STATE;
+    const r=computeTab1(s);
+    const dp=r.dayProfile;
+    const ov=analyzeOverlap(dp.bins);
+    const worst=r.checks[0];
+    const proj=escapeHtml((s.projectName||'').trim() || 'Untitled Project');
+    const insights=generateInsightsTab1(r,s,dp,ov);
+    const scenarios={
+      day0: computeTab1({...s, attendanceScenario:'day0'}),
+      day1: computeTab1({...s, attendanceScenario:'day1'}),
+      day2: computeTab1({...s, attendanceScenario:'day2'}),
+    };
+
+    let html=`<div class="rpt">
+      <h1>Building Traffic Flow Analyser — Design Report</h1>
+      <table class="rptMeta"><tr><td>Project</td><td><b>${proj}</b></td><td>Date</td><td><b>${dateStr}</b></td></tr>
+      <tr><td>Industry</td><td><b>${escapeHtml((INDUSTRY_PRESETS[s.industryPreset]||{}).short||'—')}</b></td><td>Shift</td><td><b>${escapeHtml((SHIFT_PRESETS[s.shiftPreset]||{}).short||'—')}${dp.multiShift?' + '+(dp.shiftCurves.length-1)+' more':''}</b></td></tr>
+      <tr><td>Scenario shown</td><td colspan="3"><b>${escapeHtml(ATTENDANCE_SCENARIOS[s.attendanceScenario].label)} (${fmt(r.attendanceRate,0)}% attendance)</b></td></tr></table>
+
+      <h2>1. Executive Summary</h2>
+      <p><b>Governing constraint: ${escapeHtml(worst.name)}</b> — margin ${worst.margin>=0?'+':''}${fmt(worst.margin,1)}%. ${escapeHtml(worst.detail)}</p>
+      <p>${escapeHtml(plainLanguageSummary(worst,r,s))}</p>
+
+      <h2>2. Insights</h2>
+      ${insights.map(i=>`<p><b>${escapeHtml(i.title)}.</b> ${escapeHtml(i.text)}</p>`).join('')}
+
+      <div class="rptPageBreak"></div>
+      <h2>3. Scenario Comparison — Day 0 / Day 1 / Day 2</h2>
+      <table class="rptTable"><tr><th>Scenario</th><th>Attendance</th><th>Population</th><th>Governing System</th><th>Margin</th></tr>
+        ${Object.entries(scenarios).map(([key,sr])=>{
+          const w2=sr.checks[0]; const active=key===s.attendanceScenario;
+          return `<tr>${active?'<td><b>▶ '+escapeHtml(ATTENDANCE_SCENARIOS[key].label)+'</b></td>':'<td>'+escapeHtml(ATTENDANCE_SCENARIOS[key].label)+'</td>'}<td>${fmt(sr.attendanceRate,0)}%</td><td>${fmt(sr.designPopulation*sr.attendanceRate/100,0)}</td><td>${escapeHtml(w2.name)}</td><td>${w2.margin>=0?'+':''}${fmt(w2.margin,1)}%</td></tr>`;
+        }).join('')}
+      </table>
+      <p class="rptFoot" style="margin-top:6px">Day 0 = 100% design capacity (hard ceiling). Day 1/Day 2 rates are editable peer-industry guidelines, shown for the currently selected Industry preset.</p>
+
+      <h2>4. Key Inputs</h2>
+      <table class="rptTable"><tr><th>Parameter</th><th>Value</th></tr>
+        <tr><td>Total Headcount (design)</td><td>${fmt(r.designPopulation)} people</td></tr>
+        <tr><td>Car / Two-wheeler Spaces</td><td>${fmt(s.carSpaces)} / ${fmt(s.bikeSpaces)}</td></tr>
+        <tr><td>Arrival Peak / Departure Peak</td><td>${formatClock(dp.start)} / ${formatClock(dp.end)}</td></tr>
+        <tr><td>Reception Lanes / Service Rate</td><td>${fmt(s.lanes)} lanes @ ${fmt(s.serviceRate)} ppl/min</td></tr>
+        <tr><td>Reception Lobby Area</td><td>${fmt(s.lobbyArea)} sf</td></tr>
+        <tr><td>Code Occupant Load Factor</td><td>${fmt(s.codeOLF,2)} sf/person${OLF_CLASSIFICATIONS.find(c=>c.value===s.olfClassification)?' ('+OLF_CLASSIFICATIONS.find(c=>c.value===s.olfClassification).label+')':''}</td></tr>
+        <tr><td>Available Egress Width</td><td>${fmt(s.availableEgressWidth)} in</td></tr>
+        ${r.bankResults.map(br=>`<tr><td>Lift Bank: ${escapeHtml(br.name)}</td><td>${fmt(br.totalLifts)} lifts, RTT ${fmt(br.rtt,0)}s, serving ${fmt(br.population,0)} ppl</td></tr>`).join('')}
+      </table>
+
+      <div class="rptPageBreak"></div>
+      <h2>5. Detailed Results</h2>
+      <table class="rptTable"><tr><th>Check</th><th>Required / Target</th><th>Actual / Modeled</th><th>Margin</th></tr>
+        <tr><td>Reception Throughput</td><td>${fmt(r.lambda,1)} ppl/min demand</td><td>${fmt(r.c*r.mu)} ppl/min capacity</td><td>${fmt(r.marginReception,1)}%</td></tr>
+        <tr><td>Lobby Density (LOS)</td><td>${fmt(s.losTarget,1)} sf/person target</td><td>${r.stable?fmt(r.density,1):'—'} sf/person</td><td>${fmt(r.marginDensity,1)}%</td></tr>
+        <tr><td>Code Occupant Load</td><td>${fmt(r.occupantLoadMax)} ppl max</td><td>${r.stable?fmt(r.Ltotal,0):'∞'} ppl modeled</td><td>${fmt(r.marginCode,1)}%</td></tr>
+        <tr><td>Egress Width</td><td>${fmt(r.requiredEgressWidth)} in required</td><td>${fmt(s.availableEgressWidth)} in available</td><td>${fmt(r.marginEgress,1)}%</td></tr>
+        ${r.metricEgress? `<tr><td>Staircase Width (metric)</td><td>${fmt(r.metricEgress.requiredStairWidth)} mm</td><td>${r.metricEgress.availStair!=null?fmt(r.metricEgress.availStair)+' mm':'not entered'}</td><td>${r.metricEgress.marginStair!=null?fmt(r.metricEgress.marginStair,1)+'%':'—'}</td></tr>
+        <tr><td>Corridor/Door Width (metric)</td><td>${fmt(r.metricEgress.requiredCorridorWidth)} mm</td><td>${r.metricEgress.availCorr!=null?fmt(r.metricEgress.availCorr)+' mm':'not entered'}</td><td>${r.metricEgress.marginCorr!=null?fmt(r.metricEgress.marginCorr,1)+'%':'—'}</td></tr>`:''}
+        ${r.bankResults.map(br=>`<tr><td>${escapeHtml(br.name)} — HC5%</td><td>target set per bank</td><td>${fmt(br.hc5,2)}%</td><td>${fmt(br.marginHC5Combined,1)}%</td></tr>
+        <tr><td>${escapeHtml(br.name)} — Real-time Queue</td><td>${fmt(br.bankCapacity,1)} ppl/min capacity</td><td>${fmt(br.lambdaBank,1)} ppl/min arriving</td><td>${fmt(br.marginRealtime,1)}%</td></tr>`).join('')}
+      </table>
+
+      <h2>6. Daily Traffic Pattern</h2>
+      <p>Arrival peak ${formatClock(dp.start)}, departure peak ${formatClock(dp.end)}. ${ov.significant? `Common peak overlap detected ${formatClock(ov.windowStart)}\u2013${formatClock(ov.windowEnd)}, with roughly ${fmt(ov.maxOverlap,1)} ppl/min moving in each direction at once.` : 'No significant overlap between arrival and departure peaks — two distinct one-way rushes rather than a continuous bidirectional load.'}</p>
+
+      <div class="rptPageBreak"></div>
+      <h2>7. Methodology Notes</h2>
+      <p>Reception throughput uses M/M/c (Erlang C) queueing. Vertical transport is checked two ways per lift bank: the industry-standard 5-minute handling capacity (HC5%, total-population basis) and a real-time queue check (arrival-rate basis, λ from the same peak model driving reception). Egress width follows an IBC-style occupant-load × width-factor method; an optional metric (mm/person) check is available for staircase and corridor/door sizing, rounded to 500mm modules with a 2m minimum at reception level. Full methodology is documented in the Documentation tab of the tool.</p>
+      <p class="rptFoot">Generated by Building Traffic Flow Analyser. Figures are planning-stage estimates; verify against local code and a full elevator traffic study before construction.</p>
+    </div>`;
+    return html;
+  } else {
+    const s=T2_STATE;
+    const r=computeTab2(s);
+    const items=[
+      {name:'Lobby Area', required:r.requiredArea, actual:s.lobbyArea, unit:'sf', margin:r.areaMargin},
+      {name:'Reception Lanes', required:r.requiredLanes, actual:s.actualLanes, unit:'lanes', margin:r.laneMargin},
+      {name:'Lifts', required:r.requiredLifts, actual:r.actualMainLifts, unit:'lifts', margin:r.liftMargin},
+    ];
+    const proj=escapeHtml((s.projectName||'').trim() || 'Untitled Project');
+    const insights2=generateInsightsTab2(items,s,r);
+    let html=`<div class="rpt">
+      <h1>Building Traffic Flow Analyser — Thumb-Rule Report</h1>
+      <table class="rptMeta"><tr><td>Project</td><td><b>${proj}</b></td><td>Date</td><td><b>${dateStr}</b></td></tr></table>
+
+      <h2>1. Insights</h2>
+      ${insights2.map(i=>`<p><b>${escapeHtml(i.title)}.</b> ${escapeHtml(i.text)}</p>`).join('')}
+
+      <div class="rptPageBreak"></div>
+      <h2>2. Key Inputs</h2>
+      <table class="rptTable"><tr><th>Parameter</th><th>Value</th></tr>
+        <tr><td>Total Headcount</td><td>${fmt(s.population)} people</td></tr>
+        <tr><td>Arrival Peak Time</td><td>${formatClock(s.arrivalPeakTimeThumb)}</td></tr>
+        <tr><td>% Peak Hour / % Busiest 15-min</td><td>${fmt(s.peakHourPct)}% / ${fmt(s.sub15Pct)}%</td></tr>
+        <tr><td>Target Density</td><td>${fmt(s.densityTarget)} sf/person</td></tr>
+        <tr><td>Lane Throughput</td><td>${fmt(s.laneRate)} ppl/min/lane</td></tr>
+        <tr><td>Floors Served / Lift Banks</td><td>${fmt(s.buildingFloors)} floors, ${fmt(s.liftBankCount)} bank${s.liftBankCount>1?'s':''}</td></tr>
+        <tr><td>Passenger / Fire / Jump Lifts</td><td>${fmt(s.actualPassengerLifts)} / ${fmt(s.actualFireLifts)} / ${fmt(s.actualJumpLifts)}</td></tr>
+        <tr><td>Derived Elevator Ratio</td><td>1 per ${fmt(r.elevatorRatio,0)} people (RTT \u2248 ${fmt(r.rttThumb)}s from floor count)</td></tr>
+      </table>
+
+      <h2>3. Required vs. Actual</h2>
+      <table class="rptTable"><tr><th>Item</th><th>Required</th><th>Actual</th><th>Margin</th></tr>
+        ${items.map(it=>`<tr><td>${escapeHtml(it.name)}</td><td>${fmt(it.required)} ${it.unit}</td><td>${fmt(it.actual)} ${it.unit}</td><td>${fmt(it.margin,1)}%</td></tr>`).join('')}
+      </table>
+
+      <p class="rptFoot">Thumb-rule estimate \u2014 a conservative simplification of the full parametric model in Tab 01. Generated by Building Traffic Flow Analyser.</p>
+    </div>`;
+    return html;
+  }
+}
+
+function exportPDF(tab){
+  document.getElementById('printSheet').innerHTML = buildReportHTML(tab);
+  window.print();
+}
+function exportWord(tab){
+  const bodyHtml = buildReportHTML(tab);
+  const fullHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+  <head><meta charset="utf-8"><title>Report</title>
+  <style>
+    @page WordSection1 {size: 595.3pt 841.9pt; margin: 42.5pt 42.5pt 42.5pt 42.5pt; mso-page-orientation: portrait;}
+    div.WordSection1 {page: WordSection1;}
+    body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#101826;}
+    h1{font-size:18pt;color:#16305c;margin-bottom:4pt;}
+    h2{font-size:13pt;color:#2b4c8c;margin-top:16pt;border-bottom:1pt solid #999;padding-bottom:3pt;}
+    table{border-collapse:collapse;width:100%;margin-top:6pt;}
+    td,th{border:0.5pt solid #999;padding:4pt 6pt;font-size:10pt;text-align:left;}
+    th{background:#e3eaf6;}
+    .rptFoot{font-size:8.5pt;color:#666;margin-top:14pt;}
+    .rptMeta td{border:none;padding:2pt 8pt 2pt 0;font-size:10pt;}
+    .rptPageBreak{page-break-before:always; mso-page-break-before:always; height:0;}
+  </style></head>
+  <body><div class="WordSection1">${bodyHtml}</div></body></html>`;
+  const blob=new Blob(['\ufeff', fullHtml], {type:'application/msword'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=(tab==='tab1'?'reception-lobby-summary':'reception-lobby-thumbrule-summary')+'.doc';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 2000);
+}
+
 function plainLanguageSummary(worst,r,s){
   if(worst.margin>=15){
     return `Every system — reception, floor space, code limits, exits, and lifts — has healthy headroom at this peak. Nothing here is close to its limit.`;
   }
   const urgent = worst.margin<0;
+  if(worst.name.endsWith(' — HC5%')){
+    const bankName=worst.name.replace(' — HC5%','');
+    const br=r.bankResults.find(b=>b.name===bankName);
+    return `"${bankName}" can only move about ${fmt(br?br.hc5:0,1)}% of its served population every 5 minutes, against a target set for that bank. ${urgent?"People will visibly queue at that lift lobby at peak":"It is workable but tight"} — more lifts, bigger cars, or spreading out arrivals would help.`;
+  }
+  if(worst.name.endsWith(' — Real-time Queue')){
+    const bankName=worst.name.replace(' — Real-time Queue','');
+    const br=r.bankResults.find(b=>b.name===bankName);
+    return `Right now, people are arriving at "${bankName}" (${fmt(br?br.lambdaBank:0,1)} ppl/min) faster than it can clear them (${fmt(br?br.bankCapacity:0,1)} ppl/min capacity). ${urgent?"That queue has no steady state — it keeps growing for as long as the peak lasts":"It is close to the line"} — this is the arrival-rate view of the same shortfall the HC5% check flags for this bank, just measured against who is actually arriving right now.`;
+  }
   switch(worst.name){
-    case 'Lift Handling Capacity':
-      return `Your lifts can only move about ${fmt(r.hc5,1)}% of the population every 5 minutes, against a ${fmt(s.targetHC5,0)}% target. ${urgent?"People will visibly queue at the lift lobby at peak":"It is workable but tight"} — more lifts, bigger cars, or spreading out arrivals would help.`;
     case 'Egress Width':
       return `The exit doors do not have quite enough combined width for the number of people the code allows in this lobby. ${urgent?"This is a compliance gap, not just a comfort one":"It is close to the line"} — widen the exits or reduce the occupant load.`;
     case 'Reception / Turnstiles':
@@ -964,14 +1382,20 @@ function generateInsightsTab1(r,s,dp,ov){
   insights.push({sev:marginBand(worst.margin), title:'Governing System — '+worst.name,
     text:plainLanguageSummary(worst,r,s)});
 
-  const popPerLift=s.population/s.lifts;
+  const totalLiftCount = r.bankResults.reduce((sum,b)=>sum+b.totalLifts,0);
+  const popPerLift = totalLiftCount>0 ? s.population/totalLiftCount : Infinity;
   let liftBand;
   if(popPerLift<=130) liftBand='within Grade-A / prestige office range (1 per 100\u2013130)';
   else if(popPerLift<=200) liftBand='within standard commercial office range (1 per 150\u2013200)';
   else if(popPerLift<=300) liftBand='within lower-grade / cost-driven range (1 per 200\u2013300)';
   else liftBand='below even lower-grade benchmarks (worse than 1 per 300)';
   insights.push({sev: popPerLift>300?'red':(popPerLift>200?'amber':'green'), title:'Vertical Transport Loading',
-    text:`At ${fmt(s.lifts)} lifts for ${fmt(s.population)} people, this building runs roughly 1 lift per ${fmt(popPerLift,0)} people \u2014 ${liftBand}. ${r.marginElevHC<0? 'The 5-minute handling capacity check confirms this is undersized: only '+fmt(r.hc5,1)+'% of the population can be moved in any 5-minute window, against a '+fmt(s.targetHC5,0)+'% target.' : 'The 5-minute handling capacity check clears the target set for this building.'}`});
+    text:`Across ${r.bankResults.length} lift bank${r.bankResults.length>1?'s':''} totalling ${fmt(totalLiftCount)} lifts for ${fmt(s.population)} people, this building runs roughly 1 lift per ${fmt(popPerLift,0)} people \u2014 ${liftBand}.`});
+
+  r.bankResults.forEach(br=>{
+    insights.push({sev:marginBand(Math.min(br.marginHC5Combined,br.marginRealtime)), title:`Lift Bank — ${br.name}`,
+      text:`${fmt(br.totalLifts)} lifts (RTT ${fmt(br.rtt,0)}s) serving ${fmt(br.population,0)} people: HC5% is ${fmt(br.hc5,1)}% (margin ${br.marginHC5Combined>=0?'+':''}${fmt(br.marginHC5Combined,1)}%). Measured in real time, it can clear ${fmt(br.bankCapacity,1)} ppl/min against ${fmt(br.lambdaBank,1)} ppl/min arriving (margin ${br.marginRealtime>=0?'+':''}${fmt(br.marginRealtime,1)}%) \u2014 ${br.marginRealtime<0?'a queue that keeps growing at peak':'keeping pace in real time'}.`});
+  });
 
   insights.push({sev:marginBand(r.marginReception), title:'Reception Throughput',
     text: r.stable
@@ -1004,7 +1428,7 @@ function generateInsightsTab1(r,s,dp,ov){
   return insights;
 }
 
-function generateInsightsTab2(items,s){
+function generateInsightsTab2(items,s,r){
   const insights=[];
   const worst=[...items].sort((a,b)=>a.margin-b.margin)[0];
   insights.push({sev:marginBand(worst.margin), title:'Thumb-Rule Governing Item \u2014 '+worst.name,
@@ -1013,10 +1437,10 @@ function generateInsightsTab2(items,s){
   insights.push({sev:'info', title:'How This Compares to the Full Model',
     text:`Thumb-rule area requirements are typically higher than the queueing model in Tab 01, since this method assumes the entire 15-minute arrival volume is present in the lobby simultaneously. Treat this as a conservative upper bound, not a like-for-like comparison.`});
 
-  const liftRatio=s.population/s.actualLifts;
+  const liftRatio=r.elevatorRatio;
   let band = liftRatio<=130?'Grade-A range':(liftRatio<=200?'standard commercial range':(liftRatio<=300?'lower-grade range':'below typical benchmarks entirely'));
-  insights.push({sev: liftRatio>250?'red':(liftRatio>180?'amber':'green'), title:'Elevator Loading (Rule of Thumb)',
-    text:`${fmt(s.actualLifts)} lifts for ${fmt(s.population)} people works out to 1 per ${fmt(liftRatio,0)} \u2014 ${band}.`});
+  insights.push({sev: marginBand(r.liftMargin), title:'Elevator Loading (Rule of Thumb)',
+    text:`With ${fmt(s.buildingFloors)} floors served, the derived RTT is \u2248${fmt(r.rttThumb)}s, giving a ratio of 1 lift per ${fmt(liftRatio,0)} people \u2014 ${band}. ${fmt(r.actualMainLifts)} passenger+fire lifts across ${fmt(s.liftBankCount)} bank${s.liftBankCount>1?'s':''} (\u2248${fmt(r.liftsPerBank,1)}/bank) against a requirement of ${fmt(r.requiredLifts)} (\u2248${fmt(r.requiredPerBank,1)}/bank).${s.actualJumpLifts>0?` ${fmt(s.actualJumpLifts)} jump/express lift(s) serve a separate zone and are excluded from this ratio \u2014 model them independently in Tab 01\u2019s Lift Banks.`:''}`});
 
   return insights;
 }
@@ -1024,7 +1448,7 @@ function generateInsightsTab2(items,s){
 function renderTab1(){
   const s=T1_STATE;
   const r=computeTab1(s);
-  const dayProfile=buildDayProfile(s);
+  const dayProfile=r.dayProfile; // scaled per current Attendance Scenario — do not recompute from raw state
   const ov=analyzeOverlap(dayProfile.bins);
   const root=document.getElementById('t1results');
 
@@ -1032,10 +1456,38 @@ function renderTab1(){
   const band=marginBand(worst.margin);
 
   let html='';
+  html+=`<div class="exportBar">
+    <input type="text" id="t1ProjectName" placeholder="Project / Site name (e.g. Business Park, Tower B)" value="${escapeHtml(s.projectName||'')}">
+    <button type="button" class="exportBtn" onclick="exportPDF('tab1')">Export PDF</button>
+    <button type="button" class="exportBtn secondary" onclick="exportWord('tab1')">Export Word (.doc)</button>
+  </div>`;
   html+=`<div class="banner ${band}">
     <div><div class="tag">Governing Constraint</div><h3>${worst.name}</h3><div class="note">${worst.detail}</div>
       <p style="margin:8px 0 0;font-size:13px;color:var(--ink-2);max-width:640px;line-height:1.5"><b>In plain terms:</b> ${plainLanguageSummary(worst,r,s)}</p></div>
     <div class="marginval"><span class="tag">Margin</span><b>${worst.margin>=0?'+':''}${fmt(worst.margin,1)}%</b><span class="badge ${band}">${marginLabel(worst.margin)}</span></div>
+  </div>`;
+
+  // Day 0 / Day 1 / Day 2 scenario comparison — computed independently, current selection highlighted
+  const scenarioResults = {
+    day0: computeTab1({...s, attendanceScenario:'day0'}),
+    day1: computeTab1({...s, attendanceScenario:'day1'}),
+    day2: computeTab1({...s, attendanceScenario:'day2'}),
+  };
+  html+=`<div class="card"><h4>Scenario Comparison — Day 0 / Day 1 / Day 2</h4>
+    <table class="calcTable">
+      <tr><th>Scenario</th><th class="num">Attendance</th><th class="num">Population</th><th class="num">Governing System</th><th class="num">Margin</th></tr>
+      ${Object.entries(scenarioResults).map(([key,sr])=>{
+        const w=sr.checks[0]; const active=key===s.attendanceScenario;
+        return `<tr class="${active?'hl':''}">
+          <td>${active?'▶ ':''}${escapeHtml(ATTENDANCE_SCENARIOS[key].label)}</td>
+          <td class="num">${fmt(sr.attendanceRate,0)}%</td>
+          <td class="num">${fmt(sr.designPopulation*sr.attendanceRate/100,0)}</td>
+          <td class="num">${escapeHtml(w.name)}</td>
+          <td class="num"><span class="badge ${marginBand(w.margin)}">${w.margin>=0?'+':''}${fmt(w.margin,1)}%</span></td>
+        </tr>`;
+      }).join('')}
+    </table>
+    <p class="note" style="margin-top:8px">▶ marks the scenario currently shown in detail below. Design (Day 0) is the hard ceiling every system must clear at 100% headcount; Day 1/Day 2 rates are editable peer-industry guidelines in the Attendance Scenario panel.</p>
   </div>`;
 
   const peakArrBin = dayProfile.bins.reduce((best,b)=>b.arrival>best.arrival?b:best, dayProfile.bins[0]);
@@ -1101,19 +1553,44 @@ function renderTab1(){
   </div>`;
 
   html+=`<div class="card">
-    <h4>Egress &amp; Vertical Transport</h4>
+    <h4>Egress &amp; Reception</h4>
     <div class="gaugeRow">
       <div class="gaugeCard"><div class="gtitle">Reception Utilization ρ</div><svg id="gRho"></svg></div>
-      <div class="gaugeCard"><div class="gtitle">Lift Interval</div><svg id="gInterval"></svg></div>
-      <div class="gaugeCard"><div class="gtitle">Lift HC5%</div><svg id="gHC"></svg></div>
     </div>
     <table class="calcTable" style="margin-top:14px">
       <tr><th>Check</th><th class="num">Required</th><th class="num">Available / Actual</th><th class="num">Margin</th></tr>
+      <tr><td>Occupant load (area ÷ OLF)</td><td class="num">—</td><td class="num">${fmt(r.occupantLoadMax)} ppl</td><td class="num">—</td></tr>
       <tr><td>Egress width</td><td class="num">${fmt(r.requiredEgressWidth)} in</td><td class="num">${fmt(s.availableEgressWidth)} in</td><td class="num"><span class="badge ${marginBand(r.marginEgress)}">${r.marginEgress>=0?'+':''}${fmt(r.marginEgress,1)}%</span></td></tr>
-      <tr><td>Lift 5-min handling capacity</td><td class="num">${fmt(s.targetHC5,1)}%</td><td class="num">${fmt(r.hc5,2)}%</td><td class="num"><span class="badge ${marginBand(r.marginElevHC)}">${r.marginElevHC>=0?'+':''}${fmt(r.marginElevHC,1)}%</span></td></tr>
-      <tr><td>Lift interval (target ≤30s)</td><td class="num">30 s</td><td class="num">${fmt(r.interval,1)} s</td><td class="num"><span class="badge ${marginBand(r.marginElevInterval)}">${r.marginElevInterval>=0?'+':''}${fmt(r.marginElevInterval,1)}%</span></td></tr>
+      ${r.metricEgress? `
+      <tr><td>Staircase width (${fmt(r.metricEgress.stairFactor,1)}mm/person, 500mm module, 2m min)</td><td class="num">${fmt(r.metricEgress.requiredStairWidth)} mm</td><td class="num">${r.metricEgress.availStair!=null?fmt(r.metricEgress.availStair)+' mm':'not entered'}</td><td class="num">${r.metricEgress.marginStair!=null?`<span class="badge ${marginBand(r.metricEgress.marginStair)}">${r.metricEgress.marginStair>=0?'+':''}${fmt(r.metricEgress.marginStair,1)}%</span>`:'—'}</td></tr>
+      <tr><td>Corridor/door width (${fmt(r.metricEgress.corridorFactor,1)}mm/person, 500mm module, 2m min)</td><td class="num">${fmt(r.metricEgress.requiredCorridorWidth)} mm</td><td class="num">${r.metricEgress.availCorr!=null?fmt(r.metricEgress.availCorr)+' mm':'not entered'}</td><td class="num">${r.metricEgress.marginCorr!=null?`<span class="badge ${marginBand(r.metricEgress.marginCorr)}">${r.metricEgress.marginCorr>=0?'+':''}${fmt(r.metricEgress.marginCorr,1)}%</span>`:'—'}</td></tr>
+      ${r.metricEgress.fireDoorWidth!=null?`<tr><td>Fire safety door width (informational)</td><td class="num">—</td><td class="num">${fmt(r.metricEgress.fireDoorWidth)} mm</td><td class="num">—</td></tr>`:''}
+      `:''}
     </table>
   </div>`;
+
+  r.bankResults.forEach((br,bi)=>{
+    html+=`<div class="card">
+      <h4>Lift Bank — ${escapeHtml(br.name)}</h4>
+      <div class="gaugeRow">
+        <div class="gaugeCard"><div class="gtitle">Interval</div><svg id="gInterval_${bi}"></svg></div>
+        <div class="gaugeCard"><div class="gtitle">HC5%</div><svg id="gHC_${bi}"></svg></div>
+        <div class="gaugeCard"><div class="gtitle">Real-time Queue ρ</div><svg id="gRhoLift_${bi}"></svg></div>
+      </div>
+      <table class="calcTable" style="margin-top:14px">
+        <tr><th>Metric</th><th class="num">Value</th></tr>
+        <tr><td>Total lifts (passenger + fire)</td><td class="num">${fmt(br.totalLifts)}</td></tr>
+        <tr><td>Round trip time (RTT)</td><td class="num">${fmt(br.rtt,0)} sec</td></tr>
+        <tr><td>Population served</td><td class="num">${fmt(br.population,0)} ppl</td></tr>
+        <tr><td>5-min handling capacity</td><td class="num">${fmt(br.hc5,1)}%</td></tr>
+        <tr><td>Interval</td><td class="num">${fmt(br.interval,1)} s</td></tr>
+        <tr class="hl"><td>HC5% margin</td><td class="num"><span class="badge ${marginBand(br.marginHC5Combined)}">${br.marginHC5Combined>=0?'+':''}${fmt(br.marginHC5Combined,1)}%</span></td></tr>
+        <tr><td>Real-time arrival rate (λ) vs capacity</td><td class="num">${fmt(br.lambdaBank,1)} vs ${fmt(br.bankCapacity,1)} ppl/min</td></tr>
+        <tr class="hl"><td>Real-time queue margin</td><td class="num"><span class="badge ${marginBand(br.marginRealtime)}">${br.marginRealtime>=0?'+':''}${fmt(br.marginRealtime,1)}%</span></td></tr>
+      </table>
+      <p class="note" style="margin-top:8px">The real-time row checks this bank against the rate people are actually arriving at it, rather than a flat share of total headcount — typically the more revealing of the two lift metrics.</p>
+    </div>`;
+  });
 
   html+=`<div class="card">
     <h4>Arrival Mode Split — descriptive</h4>
@@ -1123,7 +1600,7 @@ function renderTab1(){
       <tr><td>Two-wheeler</td><td class="num">${fmt(r.bikePeople)}</td><td class="num">${fmt(r.bikePeople/s.population*100,1)}%</td></tr>
       <tr><td>Walk-in / shuttle / public transport</td><td class="num">${fmt(r.otherPeople)}</td><td class="num">${fmt(r.otherPeople/s.population*100,1)}%</td></tr>
     </table>
-    <p class="note" style="margin-top:6px">Descriptive daily split by declared parking supply — assumes reception is the single control point every arrival mode passes through. If basement parking has its own badge-in core bypassing the lobby, reduce Total Headcount accordingly or treat this as a separate stream.</p>
+    <p class="note" style="margin-top:6px">Descriptive daily split by declared parking supply. If a lift bank\u2019s population is set to "Car + two-wheeler arrivals only" with reception bypass on, that population is already removed from Reception / Turnstiles demand above.</p>
   </div>`;
 
   root.innerHTML=html;
@@ -1139,13 +1616,28 @@ function renderTab1(){
   drawGauge(document.getElementById('gRho'),{value:r.rho*100,max:130,decimals:0,unit:'%',
     zones:[{to:0.85/1.3,color:'#1e7a46'},{to:1.0/1.3,color:'#c2660c'},{to:1.0,color:'#b23a2e'}],
     sub:'ρ = a/c'});
-  drawGauge(document.getElementById('gInterval'),{value:r.interval,max:60,decimals:0,unit:'s',
-    zones:[{to:0.5,color:'#1e7a46'},{to:0.667,color:'#c2660c'},{to:1.0,color:'#b23a2e'}],
-    sub:'target ≤30s'});
-  const hcMax=Math.max(25,s.targetHC5*1.5,r.hc5*1.2);
-  drawGauge(document.getElementById('gHC'),{value:r.hc5,max:hcMax,decimals:1,unit:'%',
-    zones:[{to:(0.7*s.targetHC5)/hcMax,color:'#b23a2e'},{to:s.targetHC5/hcMax,color:'#c2660c'},{to:1.0,color:'#1e7a46'}],
-    sub:'target '+fmt(s.targetHC5,0)+'%'});
+
+  r.bankResults.forEach((br,bi)=>{
+    const intervalEl=document.getElementById('gInterval_'+bi);
+    if(intervalEl) drawGauge(intervalEl,{value:br.interval,max:60,decimals:0,unit:'s',
+      zones:[{to:0.5,color:'#1e7a46'},{to:0.667,color:'#c2660c'},{to:1.0,color:'#b23a2e'}],
+      sub:'target ≤30s'});
+    const hcEl=document.getElementById('gHC_'+bi);
+    if(hcEl){
+      const bank=(s.liftBanks&&s.liftBanks[bi])||{targetHC5:13};
+      const hcMax=Math.max(25,bank.targetHC5*1.5,br.hc5*1.2);
+      drawGauge(hcEl,{value:br.hc5,max:hcMax,decimals:1,unit:'%',
+        zones:[{to:(0.7*bank.targetHC5)/hcMax,color:'#b23a2e'},{to:bank.targetHC5/hcMax,color:'#c2660c'},{to:1.0,color:'#1e7a46'}],
+        sub:'target '+fmt(bank.targetHC5,0)+'%'});
+    }
+    const rhoEl=document.getElementById('gRhoLift_'+bi);
+    if(rhoEl) drawGauge(rhoEl,{value:br.rho*100,max:130,decimals:0,unit:'%',
+      zones:[{to:0.85/1.3,color:'#1e7a46'},{to:1.0/1.3,color:'#c2660c'},{to:1.0,color:'#b23a2e'}],
+      sub:'λ-based'});
+  });
+
+  const pnInput=document.getElementById('t1ProjectName');
+  if(pnInput) pnInput.addEventListener('input',()=>{ T1_STATE.projectName=pnInput.value; });
 }
 
 /* ============================================================
@@ -1159,12 +1651,17 @@ function renderTab2(){
   const items=[
     {name:'Lobby Area', required:r.requiredArea, actual:s.lobbyArea, unit:'sf', margin:r.areaMargin},
     {name:'Reception Lanes', required:r.requiredLanes, actual:s.actualLanes, unit:'lanes', margin:r.laneMargin},
-    {name:'Lifts', required:r.requiredLifts, actual:s.actualLifts, unit:'lifts', margin:r.liftMargin},
+    {name:'Lifts', required:r.requiredLifts, actual:r.actualMainLifts, unit:'lifts', margin:r.liftMargin},
   ];
   const worst=[...items].sort((a,b)=>a.margin-b.margin)[0];
   const band=marginBand(worst.margin);
 
   let html='';
+  html+=`<div class="exportBar">
+    <input type="text" id="t2ProjectName" placeholder="Project / Site name (e.g. Business Park, Tower B)" value="${escapeHtml(s.projectName||'')}">
+    <button type="button" class="exportBtn" onclick="exportPDF('tab2')">Export PDF</button>
+    <button type="button" class="exportBtn secondary" onclick="exportWord('tab2')">Export Word (.doc)</button>
+  </div>`;
   html+=`<div class="banner ${band}">
     <div><div class="tag">Thumb-Rule Governing Item</div><h3>${worst.name}</h3><div class="note">Required ${fmt(worst.required)} ${worst.unit} vs actual ${fmt(worst.actual)} ${worst.unit}</div></div>
     <div class="marginval"><span class="tag">Margin</span><b>${worst.margin>=0?'+':''}${fmt(worst.margin,1)}%</b><span class="badge ${band}">${marginLabel(worst.margin)}</span></div>
@@ -1176,7 +1673,22 @@ function renderTab2(){
     <div class="kpi"><div class="l">Peak Arrival Rate</div><div class="v">${fmt(r.lambda,1)} <span>ppl/min</span></div></div>
   </div>`;
 
-  html+=renderInsights(generateInsightsTab2(items,s));
+  html+=renderInsights(generateInsightsTab2(items,s,r));
+
+  const ov2=analyzeOverlap(r.dayProfile.bins);
+  const overlapHtml2 = ov2.significant
+    ? `<div class="callout amber"><b>Common peak: ${formatClock(ov2.windowStart)}–${formatClock(ov2.windowEnd)}.</b> Arrival and departure overlap — see Tab 01 for the full bidirectional-crush analysis.</div>`
+    : `<div class="callout green">No significant overlap between arrival (${formatClock(r.dayProfile.start)}) and departure (${formatClock(r.dayProfile.end)}) peaks.</div>`;
+  html+=`<div class="card"><h4>Daily Traffic Profile — arrival vs. departure (thumb-rule)</h4>
+    <div style="display:flex;gap:16px;margin-bottom:6px;font-family:var(--mono);font-size:10.5px;color:var(--ink-soft)">
+      <span><span style="display:inline-block;width:10px;height:10px;background:#2b4c8c;margin-right:5px;vertical-align:middle;border-radius:2px"></span>Arrival</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:#c2660c;margin-right:5px;vertical-align:middle;border-radius:2px"></span>Departure</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:#7a2f8c;margin-right:5px;vertical-align:middle;border-radius:2px"></span>Overlap</span>
+    </div>
+    <div class="chartWrap"><svg id="arrivalSvgT2"></svg></div>
+    ${overlapHtml2}
+    <p class="note" style="margin-top:8px">Illustrative curve derived from % Peak Hour and % Busiest 15-min — a simplified single-shift version of Tab 01's model, not a substitute for it.</p>
+  </div>`;
 
   html+=`<div class="card"><h4>Quick Rule-of-Thumb Checks</h4>`;
   items.forEach(it=>{
@@ -1199,7 +1711,9 @@ function renderTab2(){
       <tr><td>Peak 15-min Volume</td><td class="num">${fmt(r.PHV)} × ${fmt(s.sub15Pct)}% = ${fmt(r.V15)}</td></tr>
       <tr><td>Required Area</td><td class="num">${fmt(r.V15)} × ${fmt(s.densityTarget)} sf/person = ${fmt(r.requiredArea)} sf</td></tr>
       <tr><td>Required Lanes</td><td class="num">${fmt(r.lambda,1)} ÷ ${fmt(s.laneRate)} ppl/min = ${fmt(r.requiredLanes)}</td></tr>
-      <tr><td>Required Lifts</td><td class="num">${fmt(s.population)} ÷ ${fmt(s.elevatorRatio)} ppl/lift = ${fmt(r.requiredLifts)}</td></tr>
+      <tr><td>RTT (from floor count)</td><td class="num">${fmt(s.buildingFloors)} floors → ≈${fmt(r.rttThumb)} sec</td></tr>
+      <tr><td>Derived Elevator Ratio</td><td class="num">(100×10.4×300) ÷ (${fmt(r.rttThumb)}×${fmt(s.targetHC5Thumb)}%) ≈ ${fmt(r.elevatorRatio,0)} ppl/lift</td></tr>
+      <tr><td>Required Lifts</td><td class="num">${fmt(s.population)} ÷ ${fmt(r.elevatorRatio,0)} ppl/lift = ${fmt(r.requiredLifts)}</td></tr>
     </table>
   </div>`;
 
@@ -1208,19 +1722,105 @@ function renderTab2(){
   </div>`;
 
   root.innerHTML=html;
+
+  drawDualAreaChart(document.getElementById('arrivalSvgT2'),{bins:r.dayProfile.bins, width:620, height:220});
+
+  const pnInput2=document.getElementById('t2ProjectName');
+  if(pnInput2) pnInput2.addEventListener('input',()=>{ T2_STATE.projectName=pnInput2.value; });
 }
 
 /* ============================================================
    INIT
 ============================================================ */
+const OLF_CLASSIFICATIONS=[
+  {value:'assembly', label:'Assembly — Standing/Waiting', sf:5},
+  {value:'business', label:'Business / Office Area (~1.4 sqm)', sf:15.07},
+];
 function makeLOSSelectExtra(){
   const wrap=document.createElement('div');
   wrap.className='panelGroup';
   wrap.innerHTML=`<h4>Design Target</h4><div class="field"><label>LOS Target <span class="unit">Fruin</span></label>
     <div class="fieldRow"><select id="losSelect">
       ${LOS_LEVELS.map(l=>`<option value="${l.min}" ${l.min===T1_STATE.losTarget?'selected':''}>LOS ${l.code} — ≥${l.min} sf/person</option>`).join('')}
-    </select></div></div>`;
+    </select></div></div>
+    <div class="field"><label>Occupant Load Classification</label><div class="fieldRow"><select id="olfClassSelect">
+      <option value="">— Select a classification —</option>
+      ${OLF_CLASSIFICATIONS.map(c=>`<option value="${c.value}" ${c.value===T1_STATE.olfClassification?'selected':''}>${c.label} (${c.sf} sf/person)</option>`).join('')}
+      <option value="custom">Custom — set Code Occupant Load Factor manually</option>
+    </select></div>
+    <div class="note" style="margin-top:2px">Sets the Code Occupant Load Factor field above. A reception lobby may be classified either way depending on your jurisdiction — verify locally.</div></div>`;
   wrap.querySelector('#losSelect').addEventListener('change',e=>{ T1_STATE.losTarget=parseFloat(e.target.value); renderTab1(); });
+  wrap.querySelector('#olfClassSelect').addEventListener('change',e=>{
+    T1_STATE.olfClassification=e.target.value;
+    const cls=OLF_CLASSIFICATIONS.find(c=>c.value===e.target.value);
+    if(cls) T1_STATE.codeOLF=cls.sf;
+    refreshTab1Panel();
+  });
+  return wrap;
+}
+
+function makeMetricEgressGroup(){
+  const wrap=document.createElement('div');
+  wrap.className='panelGroup';
+  const h=document.createElement('h4'); h.textContent='Metric Egress Check (mm/person)'; wrap.appendChild(h);
+  const enableField=document.createElement('div'); enableField.className='field';
+  enableField.innerHTML=`<label style="display:flex;align-items:center;gap:7px;font-weight:400"><input type="checkbox" id="metricEgressChk" ${T1_STATE.metricEgressEnabled?'checked':''}> Add an NBC-style mm-per-person egress check</label>`;
+  wrap.appendChild(enableField);
+
+  if(T1_STATE.metricEgressEnabled){
+    const note=document.createElement('div'); note.className='note'; note.style.margin='2px 0 8px';
+    note.textContent='Occupant load (lobby area ÷ Code OLF, floored to whole persons) is checked against staircase and corridor/door width factors, rounded up to the nearest 500mm module, with a 2m minimum at reception level. Available widths are optional — leave blank to see required widths only.';
+    wrap.appendChild(note);
+    wrap.appendChild(makeInlineNumberField({key:'stairWidthFactor',label:'Staircase Width Factor',unit:'mm/person',min:6,max:16,step:0.5,guide:10}));
+    wrap.appendChild(makeInlineNumberField({key:'corridorWidthFactor',label:'Corridor / Door Width Factor',unit:'mm/person',min:4,max:10,step:0.5,guide:6.5}));
+    wrap.appendChild(makeInlineNumberField({key:'availableStairWidth',label:'Available Staircase Width (optional)',unit:'mm',min:500,max:6000,step:100,guide:2000}));
+    wrap.appendChild(makeInlineNumberField({key:'availableCorridorWidth',label:'Available Corridor/Door Width (optional)',unit:'mm',min:500,max:6000,step:100,guide:2000}));
+    wrap.appendChild(makeInlineNumberField({key:'fireDoorWidth',label:'Fire Safety Door Width (optional, informational)',unit:'mm',min:500,max:3000,step:100,guide:1000}));
+  } else {
+    const note=document.createElement('div'); note.className='note'; note.style.marginTop='2px';
+    note.textContent='Off by default. The Egress Width Factor (in/person) check in Physical — space & egress still applies regardless.';
+    wrap.appendChild(note);
+  }
+
+  wrap.querySelector('#metricEgressChk').addEventListener('change',e=>{
+    T1_STATE.metricEgressEnabled=e.target.checked;
+    refreshTab1Panel();
+  });
+  return wrap;
+}
+
+function makeAttendanceScenarioGroup(){
+  const wrap=document.createElement('div');
+  wrap.className='panelGroup';
+  wrap.innerHTML=`<h4>Attendance Scenario</h4>
+    <div class="field"><label>Scenario</label><div class="fieldRow"><select id="attScenarioSel">
+      ${Object.entries(ATTENDANCE_SCENARIOS).map(([k,v])=>`<option value="${k}" ${k===T1_STATE.attendanceScenario?'selected':''}>${v.label}</option>`).join('')}
+    </select></div></div>
+    <div class="note" style="margin:2px 0 8px">${ATTENDANCE_SCENARIOS[T1_STATE.attendanceScenario].desc}</div>`;
+
+  if(T1_STATE.attendanceScenario!=='day0'){
+    const key = T1_STATE.attendanceScenario==='day1' ? 'avgAttendancePct' : 'peakAttendancePct';
+    const guideVal = (INDUSTRY_PRESETS[T1_STATE.industryPreset]||{})[key] || (key==='avgAttendancePct'?75:85);
+    const f=document.createElement('div'); f.className='field';
+    f.innerHTML=`<label>${key==='avgAttendancePct'?'Average':'Peak'} Attendance Rate <span class="unit">%</span></label>`;
+    const row=document.createElement('div'); row.className='fieldRow';
+    const range=document.createElement('input'); range.type='range'; range.min=30; range.max=100; range.step=1; range.value=T1_STATE[key]??guideVal;
+    const num=document.createElement('input'); num.type='number'; num.min=30; num.max=100; num.step=1; num.value=T1_STATE[key]??'';
+    num.placeholder=guideVal;
+    range.addEventListener('input',()=>{ T1_STATE[key]=parseFloat(range.value); num.value=T1_STATE[key]; renderTab1(); });
+    num.addEventListener('input',()=>{ if(num.value===''){T1_STATE[key]=null;} else {let v=parseFloat(num.value); if(!isNaN(v)) T1_STATE[key]=clamp(v,30,100);} renderTab1(); });
+    row.appendChild(range); row.appendChild(num);
+    f.appendChild(row);
+    const cap=document.createElement('div'); cap.className='note'; cap.style.marginTop='2px';
+    cap.textContent = T1_STATE[key]==null ? `Guideline (peer industry benchmark): ${guideVal}%` : '';
+    f.appendChild(cap);
+    wrap.appendChild(f);
+  }
+
+  wrap.querySelector('#attScenarioSel').addEventListener('change',e=>{
+    T1_STATE.attendanceScenario=e.target.value;
+    refreshTab1Panel();
+  });
   return wrap;
 }
 
@@ -1245,6 +1845,11 @@ function makeIndustrySelector(){
 function applyShiftPresetAsSingle(state, key){
   const p=SHIFT_PRESETS[key];
   state.shiftPreset=key;
+  if(!p){
+    // No shift explicitly chosen — leave timing fields blank rather than silently assuming a preset.
+    state.peakHourPct=null; state.phf=null; state.arrivalPeakTime=null; state.hoursToDeparturePeak=null;
+    return;
+  }
   state.peakHourPct=p.peakHourPct; state.phf=p.phf; state.phfMode='direct';
   state.arrivalPeakTime=p.arrivalPeakTime; state.hoursToDeparturePeak=p.hoursToDeparturePeak;
 }
@@ -1262,7 +1867,8 @@ function makeShiftMixGroup(){
     row.innerHTML=`<label>${multi?'Shift '+(i+1):'Shift Type'}${multi?` <span class="unit">${fmt(m.pct,0)}% of headcount</span>`:''}</label>`;
     const fr=document.createElement('div'); fr.className='fieldRow';
     const sel=document.createElement('select');
-    sel.innerHTML=Object.entries(SHIFT_PRESETS).map(([k,v])=>`<option value="${k}" ${k===m.shiftKey?'selected':''}>${v.label}</option>`).join('');
+    sel.innerHTML=`<option value="" ${m.shiftKey?'':'selected'}>— Select a shift —</option>`+
+      Object.entries(SHIFT_PRESETS).map(([k,v])=>`<option value="${k}" ${k===m.shiftKey?'selected':''}>${v.label}</option>`).join('');
     sel.addEventListener('change',()=>{
       T1_STATE.shiftMix[i].shiftKey=sel.value;
       if(T1_STATE.shiftMix.length===1) applyShiftPresetAsSingle(T1_STATE, sel.value);
@@ -1315,9 +1921,7 @@ function makeShiftMixGroup(){
     addBtn.style.cssText='width:100%;padding:9px;background:var(--blueprint);color:#fff;border:none;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;margin-top:4px;';
     addBtn.textContent='+ Add Another Shift';
     addBtn.addEventListener('click',()=>{
-      const used=mix.map(m=>m.shiftKey);
-      const nextKey=Object.keys(SHIFT_PRESETS).find(k=>!used.includes(k)) || Object.keys(SHIFT_PRESETS)[0];
-      T1_STATE.shiftMix.push({shiftKey:nextKey, pct: mix.length===1?30:20});
+      T1_STATE.shiftMix.push({shiftKey:'', pct:null});
       refreshTab1Panel(); updateTitleMeta();
     });
     wrap.appendChild(addBtn);
@@ -1347,13 +1951,19 @@ function makePHFGroup(){
     const f=document.createElement('div'); f.className='field';
     f.innerHTML=`<label>Peak Hour Factor <span class="unit"></span></label>`;
     const row=document.createElement('div'); row.className='fieldRow';
-    const range=document.createElement('input'); range.type='range'; range.min=0.5; range.max=1; range.step=0.01; range.value=T1_STATE.phf;
-    const num=document.createElement('input'); num.type='number'; num.min=0.5; num.max=1; num.step=0.01; num.value=T1_STATE.phf.toFixed(2);
+    const range=document.createElement('input'); range.type='range'; range.min=0.5; range.max=1; range.step=0.01; range.value=T1_STATE.phf??0.70;
+    const num=document.createElement('input'); num.type='number'; num.min=0.5; num.max=1; num.step=0.01;
+    num.value=T1_STATE.phf==null?'':T1_STATE.phf.toFixed(2);
+    num.placeholder='0.70';
     range.addEventListener('input',()=>{ T1_STATE.phf=parseFloat(range.value); num.value=T1_STATE.phf.toFixed(2); renderTab1(); });
-    num.addEventListener('input',()=>{ let v=parseFloat(num.value); if(isNaN(v))return; v=clamp(v,0.5,1); T1_STATE.phf=v; range.value=v; renderTab1(); });
+    num.addEventListener('input',()=>{
+      if(num.value===''){ T1_STATE.phf=null; }
+      else { let v=parseFloat(num.value); if(!isNaN(v)){ v=clamp(v,0.5,1); T1_STATE.phf=v; range.value=v; } }
+      renderTab1();
+    });
     row.appendChild(range); row.appendChild(num); f.appendChild(row);
     const cap=document.createElement('div'); cap.className='note'; cap.style.marginTop='2px';
-    cap.textContent='Typed directly, or set by the Shift preset above. Typical range: 0.55 (bursty) to 0.90 (even).';
+    cap.textContent= T1_STATE.phf==null ? 'Guideline: 0.70. Typed directly, or set by the Shift preset above.' : 'Typical range: 0.55 (bursty) to 0.90 (even).';
     f.appendChild(cap);
     wrap.appendChild(f);
   } else {
@@ -1372,15 +1982,20 @@ function makePHFGroup(){
       readout.innerHTML=`<b>Calculated PHF = ${fmt(eff,2)}</b><br><span class="note">Quarters sum to ${fmt(sum,0)}%${warn?' — should total 100% (auto-normalized meanwhile)':''}. Busiest quarter: ${fmt(maxQ,0)}%.<br>PHF = 1 ÷ (4 × busiest-quarter fraction)</span>`;
     };
 
+    const guideQ={q1:20,q2:35,q3:30,q4:15};
     ['q1','q2','q3','q4'].forEach((k,i)=>{
       const f=document.createElement('div'); f.className='field';
       f.innerHTML=`<label>Quarter ${i+1} (min ${i*15}–${(i+1)*15}) <span class="unit">% of hour</span></label>`;
       const row=document.createElement('div'); row.className='fieldRow';
-      const range=document.createElement('input'); range.type='range'; range.min=0; range.max=100; range.step=1; range.value=T1_STATE[k];
-      const num=document.createElement('input'); num.type='number'; num.min=0; num.max=100; num.step=1; num.value=T1_STATE[k];
+      const range=document.createElement('input'); range.type='range'; range.min=0; range.max=100; range.step=1; range.value=T1_STATE[k]??guideQ[k];
+      const num=document.createElement('input'); num.type='number'; num.min=0; num.max=100; num.step=1; num.value=T1_STATE[k]??''; num.placeholder=guideQ[k];
       const sync=()=>{ updateReadout(); renderTab1(); };
       range.addEventListener('input',()=>{ T1_STATE[k]=parseFloat(range.value); num.value=T1_STATE[k]; sync(); });
-      num.addEventListener('input',()=>{ let v=parseFloat(num.value); if(isNaN(v))return; v=clamp(v,0,100); T1_STATE[k]=v; range.value=v; sync(); });
+      num.addEventListener('input',()=>{
+        if(num.value===''){ T1_STATE[k]=null; }
+        else { let v=parseFloat(num.value); if(!isNaN(v)){ v=clamp(v,0,100); T1_STATE[k]=v; range.value=v; } }
+        sync();
+      });
       row.appendChild(range); row.appendChild(num); f.appendChild(row);
       wrap.appendChild(f);
     });
@@ -1395,11 +2010,164 @@ function makePHFGroup(){
   return wrap;
 }
 
+function makeInlineNumberField(f){
+  const field=document.createElement('div'); field.className='field';
+  field.innerHTML=`<label>${f.label} <span class="unit">${f.unit}</span></label>`;
+  const row=document.createElement('div'); row.className='fieldRow';
+  const guide=f.guide!=null?f.guide:f.min;
+  const range=document.createElement('input'); range.type='range'; range.min=f.min; range.max=f.max; range.step=f.step; range.value=T1_STATE[f.key]??guide;
+  const num=document.createElement('input'); num.type='number'; num.min=f.min; num.max=f.max; num.step=f.step;
+  num.value=T1_STATE[f.key]==null?'':T1_STATE[f.key];
+  num.placeholder=guide;
+  const cap=document.createElement('div'); cap.className='note guideCap'; cap.style.marginTop='2px';
+  cap.textContent=T1_STATE[f.key]==null?'Guideline: '+guide+' '+f.unit:'';
+  range.addEventListener('input',()=>{ T1_STATE[f.key]=parseFloat(range.value); num.value=T1_STATE[f.key]; cap.textContent=''; renderTab1(); });
+  num.addEventListener('input',()=>{
+    if(num.value===''){ T1_STATE[f.key]=null; cap.textContent='Guideline: '+guide+' '+f.unit; }
+    else { let v=parseFloat(num.value); if(!isNaN(v)){ v=clamp(v,f.min,f.max); T1_STATE[f.key]=v; range.value=v; cap.textContent=''; } }
+    renderTab1();
+  });
+  row.appendChild(range); row.appendChild(num);
+  field.appendChild(row);
+  field.appendChild(cap);
+  return field;
+}
+
+function makeBankNumberField(bank,key,label,unit,min,max,step,dec,guide){
+  const field=document.createElement('div'); field.className='field';
+  field.innerHTML=`<label>${label} <span class="unit">${unit}</span></label>`;
+  const row=document.createElement('div'); row.className='fieldRow';
+  const range=document.createElement('input'); range.type='range'; range.min=min; range.max=max; range.step=step; range.value=bank[key]??guide;
+  const num=document.createElement('input'); num.type='number'; num.min=min; num.max=max; num.step=step;
+  num.value=bank[key]==null?'':(dec?Number(bank[key]).toFixed(dec):bank[key]);
+  num.placeholder=dec?Number(guide).toFixed(dec):guide;
+  const cap=document.createElement('div'); cap.className='note guideCap'; cap.style.marginTop='2px';
+  cap.textContent=bank[key]==null?'Guideline: '+(dec?Number(guide).toFixed(dec):guide)+' '+unit:'';
+  range.addEventListener('input',()=>{ bank[key]=parseFloat(range.value); num.value=dec?bank[key].toFixed(dec):bank[key]; cap.textContent=''; renderTab1(); });
+  num.addEventListener('input',()=>{
+    if(num.value===''){ bank[key]=null; cap.textContent='Guideline: '+(dec?Number(guide).toFixed(dec):guide)+' '+unit; }
+    else { let v=parseFloat(num.value); if(!isNaN(v)){ v=clamp(v,min,max); bank[key]=v; range.value=v; cap.textContent=''; } }
+    renderTab1();
+  });
+  row.appendChild(range); row.appendChild(num);
+  field.appendChild(row);
+  field.appendChild(cap);
+  return field;
+}
+
+function makeLiftBanksGroup(){
+  const wrap=document.createElement('div');
+  wrap.className='panelGroup';
+  const h=document.createElement('h4'); h.textContent='Lift Banks'; wrap.appendChild(h);
+  const banks=T1_STATE.liftBanks;
+
+  banks.forEach((bank,i)=>{
+    const box=document.createElement('div');
+    box.style.cssText='border:1px solid var(--line-soft);padding:10px;margin-bottom:10px;background:var(--paper-3)';
+
+    const nameRow=document.createElement('div'); nameRow.className='field';
+    nameRow.innerHTML=`<label>Bank Name</label>`;
+    const nameFr=document.createElement('div'); nameFr.className='fieldRow';
+    const nameInput=document.createElement('input'); nameInput.type='text'; nameInput.value=bank.name;
+    nameInput.style.cssText='flex:1;font-family:var(--sans);font-size:12px;padding:6px 8px;border:1px solid var(--line);background:var(--paper-2)';
+    nameInput.addEventListener('input',()=>{ bank.name=nameInput.value||('Bank '+(i+1)); renderTab1(); });
+    nameFr.appendChild(nameInput);
+    if(banks.length>1){
+      const rmBtn=document.createElement('button'); rmBtn.type='button'; rmBtn.textContent='×'; rmBtn.title='Remove this bank';
+      rmBtn.style.cssText='flex:0 0 auto;width:28px;background:var(--red-tint);color:var(--red);border:1px solid var(--red);border-radius:2px;cursor:pointer;font-size:14px;';
+      rmBtn.addEventListener('click',()=>{ T1_STATE.liftBanks.splice(i,1); refreshTab1Panel(); });
+      nameFr.appendChild(rmBtn);
+    }
+    nameRow.appendChild(nameFr);
+    box.appendChild(nameRow);
+
+    box.appendChild(makeBankNumberField(bank,'passengerLifts','Passenger Elevators','lifts',0,30,1,undefined,8));
+    box.appendChild(makeBankNumberField(bank,'fireLifts','Fire Lifts (dual-mode)','lifts',0,10,1,undefined,2));
+    box.appendChild(makeBankNumberField(bank,'carCapacity','Car Capacity','people',6,26,1,undefined,13));
+
+    const rttModeField=document.createElement('div'); rttModeField.className='field';
+    rttModeField.innerHTML=`<label>Round Trip Time</label><div class="fieldRow"><select class="rttModeSel">
+      <option value="direct" ${bank.rttMode==='direct'?'selected':''}>Direct entry</option>
+      <option value="derived" ${bank.rttMode==='derived'?'selected':''}>Calculate from floors &amp; speed</option>
+    </select></div>`;
+    box.appendChild(rttModeField);
+    rttModeField.querySelector('.rttModeSel').addEventListener('change',e=>{ bank.rttMode=e.target.value; refreshTab1Panel(); });
+
+    if(bank.rttMode==='direct'){
+      box.appendChild(makeBankNumberField(bank,'rtt','RTT','sec',30,240,5,undefined,120));
+    } else {
+      box.appendChild(makeBankNumberField(bank,'floors','Floors Served','floors',2,80,1,undefined,12));
+      box.appendChild(makeBankNumberField(bank,'floorHeight','Floor Height','m',2.4,5,0.1,1,3.6));
+      box.appendChild(makeBankNumberField(bank,'carSpeed','Car Speed','m/s',0.5,8,0.1,1,2.0));
+      box.appendChild(makeBankNumberField(bank,'doorTime','Door Time per Stop','sec',4,14,0.5,1,8));
+      const rttVal=deriveRTT(bank);
+      const readout=document.createElement('div'); readout.className='callout';
+      readout.innerHTML=`<b>Calculated RTT \u2248 ${fmt(rttVal,0)} sec</b><br><span class="note">RTT = 2\u00d7H\u00d7tv + (S+1)\u00d7ts + 2\u00d7P\u00d7tp \u2014 H = expected highest reversal floor, S = probable stops, tv = sec/floor, tp = 1.2 sec/passenger (fixed).</span>`;
+      box.appendChild(readout);
+    }
+
+    const popModeField=document.createElement('div'); popModeField.className='field';
+    popModeField.innerHTML=`<label>Population Served</label><div class="fieldRow"><select class="popModeSel">
+      <option value="pct" ${bank.popMode==='pct'?'selected':''}>% of total headcount</option>
+      <option value="carbike" ${bank.popMode==='carbike'?'selected':''}>Car + two-wheeler arrivals only</option>
+      <option value="custom" ${bank.popMode==='custom'?'selected':''}>Custom fixed number</option>
+    </select></div>`;
+    box.appendChild(popModeField);
+    popModeField.querySelector('.popModeSel').addEventListener('change',e=>{ bank.popMode=e.target.value; refreshTab1Panel(); });
+
+    if(bank.popMode==='pct'){
+      box.appendChild(makeBankNumberField(bank,'popPct','% of Total Headcount','%',1,100,1,undefined,100));
+    } else if(bank.popMode==='custom'){
+      box.appendChild(makeBankNumberField(bank,'customPop','Custom Population','people',10,30000,10,undefined,1000));
+    } else {
+      const bypassField=document.createElement('div'); bypassField.className='field';
+      bypassField.innerHTML=`<label style="display:flex;align-items:center;gap:7px;font-weight:400"><input type="checkbox" class="bypassChk" ${bank.bypassReception?'checked':''}> This traffic badges in here, bypassing the reception queue</label>`;
+      box.appendChild(bypassField);
+      bypassField.querySelector('.bypassChk').addEventListener('change',e=>{ bank.bypassReception=e.target.checked; renderTab1(); });
+    }
+
+    box.appendChild(makeBankNumberField(bank,'targetHC5','Target 5-min Handling Capacity','%',8,25,1,undefined,13));
+
+    wrap.appendChild(box);
+  });
+
+  const btnRow=document.createElement('div'); btnRow.style.cssText='display:flex;gap:8px;margin-top:4px;';
+  if(banks.length<5){
+    const addBtn=document.createElement('button'); addBtn.type='button'; addBtn.className='addShiftBtn';
+    addBtn.style.cssText='flex:1;padding:9px;background:var(--blueprint);color:#fff;border:none;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;';
+    addBtn.textContent='+ Add Lift Bank';
+    addBtn.addEventListener('click',()=>{
+      T1_STATE.liftBanks.push({name:'Bank '+(banks.length+1),passengerLifts:null,fireLifts:null,carCapacity:null,rttMode:'direct',rtt:null,floors:null,floorHeight:null,carSpeed:null,doorTime:null,popMode:'pct',popPct:null,customPop:null,bypassReception:false,targetHC5:null});
+      refreshTab1Panel();
+    });
+    btnRow.appendChild(addBtn);
+
+    const quickBtn=document.createElement('button'); quickBtn.type='button'; quickBtn.className='addShiftBtn';
+    quickBtn.style.cssText='flex:1;padding:9px;background:var(--paper-2);color:var(--blueprint-deep);border:1px solid var(--blueprint);font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;';
+    quickBtn.textContent='+ Quick Add: Basement Shuttle';
+    quickBtn.addEventListener('click',()=>{
+      T1_STATE.liftBanks.push({name:'Basement Shuttle',passengerLifts:null,fireLifts:null,carCapacity:null,rttMode:'direct',rtt:null,floors:null,floorHeight:null,carSpeed:null,doorTime:null,popMode:'carbike',popPct:null,customPop:null,bypassReception:false,targetHC5:null});
+      refreshTab1Panel();
+    });
+    btnRow.appendChild(quickBtn);
+  }
+  wrap.appendChild(btnRow);
+
+  const note=document.createElement('div'); note.className='note'; note.style.marginTop='8px';
+  note.textContent='Add a bank for each independent lift group — main passenger bank, jump/express lift to a sky lobby, or a basement shuttle. Fire lifts count toward capacity here since they run as ordinary passenger cars in normal operation.';
+  wrap.appendChild(note);
+
+  return wrap;
+}
+
 function makeTopBlocks(){
   const frag=document.createDocumentFragment();
+  frag.appendChild(makeAttendanceScenarioGroup());
   frag.appendChild(makeIndustrySelector());
   frag.appendChild(makeShiftMixGroup());
   frag.appendChild(makePHFGroup());
+  frag.appendChild(makeLiftBanksGroup());
+  frag.appendChild(makeMetricEgressGroup());
   return frag;
 }
 
