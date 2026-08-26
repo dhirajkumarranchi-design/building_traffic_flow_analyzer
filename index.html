@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Building Traffic Flow Analyser</title>
+<style>
+:root{
+  --ink:#101826; --ink-2:#1c2740; --ink-soft:#55637a;
+  --paper:#e9edf3; --paper-2:#ffffff; --paper-3:#f4f6f9;
+  --blueprint:#2b4c8c; --blueprint-deep:#16305c; --blueprint-tint:#e3eaf6;
+  --amber:#c2660c; --amber-tint:#faead4;
+  --green:#1e7a46; --green-tint:#dcefe3;
+  --red:#b23a2e; --red-tint:#f8dfdb;
+  --line:#c7cdd6; --line-soft:#dde2e8;
+  --mono:ui-monospace,"SFMono-Regular","Roboto Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--paper);
+  font-family:var(--sans);
+  color:var(--ink);
+  padding:18px;
+  -webkit-font-smoothing:antialiased;
+}
+.sheet{
+  max-width:1440px;margin:0 auto;background:var(--paper-3);
+  border:1px solid var(--ink);position:relative;
+}
+.sheet::before,.sheet::after,.sheet .tickTL,.sheet .tickBR{content:"";position:absolute;width:16px;height:16px;pointer-events:none;}
+.sheet::before{top:-1px;left:-1px;border-top:2px solid var(--blueprint);border-left:2px solid var(--blueprint);}
+.sheet::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--blueprint);border-right:2px solid var(--blueprint);}
+.tickTR{position:absolute;top:-1px;right:-1px;width:16px;height:16px;border-top:2px solid var(--blueprint);border-right:2px solid var(--blueprint);}
+.tickBL{position:absolute;bottom:-1px;left:-1px;width:16px;height:16px;border-bottom:2px solid var(--blueprint);border-left:2px solid var(--blueprint);}
+
+/* Title block */
+.titleblock{
+  display:grid;grid-template-columns:64px 1fr auto;gap:18px;align-items:center;
+  padding:18px 24px;border-bottom:2px solid var(--ink);background:var(--paper-2);
+}
+.mark{width:56px;height:56px;}
+.titleblock h1{margin:0;font-size:19px;letter-spacing:.02em;font-weight:800;color:var(--ink);}
+.titleblock .sub{margin:2px 0 0;font-size:12.5px;color:var(--ink-soft);font-family:var(--mono);letter-spacing:.01em;}
+.metaTable{display:grid;grid-template-columns:repeat(4,auto);gap:0 22px;font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);text-align:left;}
+.metaTable div b{display:block;color:var(--ink);font-size:12px;font-family:var(--sans);font-weight:700;}
+.metaTable div span{text-transform:uppercase;letter-spacing:.08em;font-size:9.5px;}
+
+/* Tabs */
+.tabnav{display:flex;gap:2px;padding:0 24px;background:var(--ink);border-bottom:2px solid var(--ink);}
+.tabbtn{
+  font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:#aebbd1;
+  background:var(--ink-2);border:none;padding:12px 20px 10px;cursor:pointer;
+  border-top:3px solid transparent;text-transform:uppercase;
+}
+.tabbtn small{display:block;font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:11px;color:#8695ad;margin-top:2px;}
+.tabbtn.active{background:var(--paper-3);color:var(--blueprint-deep);border-top:3px solid var(--blueprint);}
+.tabbtn.active small{color:var(--ink-soft);}
+
+main{padding:0;}
+.view{display:none;padding:26px;}
+.view.active{display:block;}
+
+/* Typography helpers */
+h2.sectionTitle{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--blueprint-deep);margin:0 0 14px;font-family:var(--mono);border-bottom:1px solid var(--line);padding-bottom:8px;}
+h3.subTitle{font-size:15px;margin:0 0 8px;color:var(--ink);}
+p.lead{color:var(--ink-soft);font-size:14px;line-height:1.6;max-width:900px;}
+.note{font-size:11.5px;color:var(--ink-soft);font-family:var(--mono);line-height:1.5;}
+.formula{font-family:var(--mono);font-size:12.5px;background:var(--ink);color:#d7e2f2;padding:10px 14px;border-radius:2px;display:inline-block;margin:6px 0;}
+.callout{background:var(--blueprint-tint);border-left:3px solid var(--blueprint);padding:12px 16px;font-size:13px;color:var(--ink-2);margin:14px 0;line-height:1.55;}
+.callout.amber{background:var(--amber-tint);border-color:var(--amber);}
+.callout.green{background:var(--green-tint);border-color:var(--green);}
+
+/* Documentation layout */
+.docGrid{display:grid;grid-template-columns:1fr;gap:34px;max-width:980px;}
+.docSection{border-bottom:1px solid var(--line-soft);padding-bottom:28px;}
+.docSection:last-child{border-bottom:none;}
+.losRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+.losCard{background:var(--paper-2);border:1px solid var(--line);width:150px;padding:10px;text-align:center;}
+.dotbox{position:relative;width:100%;height:100px;background:var(--paper-3);border:1px solid var(--line);margin-bottom:6px;overflow:hidden;}
+.dot{position:absolute;width:7px;height:7px;background:var(--blueprint);border-radius:50%;transform:translate(-50%,-50%);opacity:.85;}
+.losCard .code{font-family:var(--mono);font-weight:800;font-size:16px;color:var(--blueprint-deep);}
+.losCard .sfp{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin:2px 0 4px;}
+.losCard .desc{font-size:10.5px;color:var(--ink-soft);line-height:1.35;}
+
+svg.diagram{width:100%;max-width:820px;height:auto;background:var(--paper-2);border:1px solid var(--line);}
+.diagramCap{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-top:6px;}
+
+/* Two-column app layout */
+.appGrid{display:grid;grid-template-columns:360px 1fr;gap:22px;align-items:start;}
+@media (max-width:980px){.appGrid{grid-template-columns:1fr;}}
+
+/* Input panel */
+.panel{background:var(--paper-2);border:1px solid var(--line);padding:16px 16px 20px;position:sticky;top:18px;max-height:calc(100vh - 36px);overflow-y:auto;}
+.panelGroup{margin-bottom:18px;}
+.panelGroup h4{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--blueprint-deep);margin:0 0 10px;padding-bottom:6px;border-bottom:1px dashed var(--line);}
+.field{margin-bottom:12px;}
+.field label{display:flex;justify-content:space-between;font-size:12px;color:var(--ink);margin-bottom:4px;}
+.field label .unit{color:var(--ink-soft);font-family:var(--mono);font-size:10.5px;}
+.fieldRow{display:flex;gap:8px;align-items:center;}
+.fieldRow input[type=range]{flex:1;accent-color:var(--blueprint);}
+.fieldRow input[type=number]{width:64px;font-family:var(--mono);font-size:12px;border:1px solid var(--line);padding:4px 5px;background:var(--paper-3);}
+.fieldRow select{flex:1;font-family:var(--mono);font-size:12px;border:1px solid var(--line);padding:5px;background:var(--paper-3);}
+.resetBtn{width:100%;margin-top:6px;padding:9px;background:var(--ink);color:#fff;border:none;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;}
+.resetBtn:hover{background:var(--blueprint-deep);}
+
+/* Results */
+.banner{padding:16px 18px;border:1px solid var(--line);margin-bottom:18px;display:flex;align-items:center;gap:16px;}
+.banner.red{background:var(--red-tint);border-color:var(--red);}
+.banner.amber{background:var(--amber-tint);border-color:var(--amber);}
+.banner.green{background:var(--green-tint);border-color:var(--green);}
+.banner .tag{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);}
+.banner h3{margin:2px 0 0;font-size:17px;}
+.banner .marginval{margin-left:auto;text-align:right;font-family:var(--mono);}
+.banner .marginval b{font-size:22px;display:block;}
+
+.kpiGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:20px;}
+.kpi{background:var(--paper-2);border:1px solid var(--line);padding:12px 14px;}
+.kpi .l{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);}
+.kpi .v{font-size:21px;font-weight:800;margin-top:4px;}
+.kpi .v span{font-size:12px;font-weight:500;color:var(--ink-soft);}
+.kpi .m{font-family:var(--mono);font-size:10.5px;margin-top:3px;padding:1px 6px;display:inline-block;border-radius:2px;}
+.m.red{background:var(--red-tint);color:var(--red);}
+.m.amber{background:var(--amber-tint);color:var(--amber);}
+.m.green{background:var(--green-tint);color:var(--green);}
+
+.card{background:var(--paper-2);border:1px solid var(--line);padding:16px 18px;margin-bottom:18px;}
+.card h4{margin:0 0 10px;font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--blueprint-deep);}
+.chartWrap{position:relative;height:230px;}
+.twoCol{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;}
+@media (max-width:760px){.twoCol{grid-template-columns:1fr;}}
+
+.gaugeRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;}
+.gaugeCard{text-align:center;background:var(--paper-3);border:1px solid var(--line-soft);padding:8px 6px 12px;}
+.gaugeCard .gtitle{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;}
+.gauge-value{font-family:var(--mono);font-size:19px;font-weight:800;fill:var(--ink);}
+
+table.calcTable{width:100%;border-collapse:collapse;font-size:12.5px;}
+table.calcTable td,table.calcTable th{padding:6px 8px;border-bottom:1px solid var(--line-soft);text-align:left;}
+table.calcTable th{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;color:var(--ink-soft);letter-spacing:.05em;}
+table.calcTable td.num{font-family:var(--mono);text-align:right;}
+table.calcTable tr.hl td{font-weight:700;background:var(--blueprint-tint);}
+
+.densityIllus{display:flex;gap:14px;align-items:flex-end;}
+.densityIllus .box{flex:1;}
+.dotbox-cap{font-family:var(--mono);font-size:11px;text-align:center;color:var(--ink-soft);}
+
+.thumbBar{margin-bottom:16px;}
+.thumbBar .labels{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;}
+.thumbBar .labels b{font-family:var(--mono);}
+.barTrack{height:20px;background:var(--paper-3);border:1px solid var(--line);position:relative;overflow:hidden;}
+.barFill{height:100%;position:absolute;left:0;top:0;}
+.barFill.actual{background:var(--blueprint);opacity:.85;}
+.barMarker{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--red);}
+.thumbBar .foot{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--ink-soft);margin-top:3px;}
+
+.compareNote{font-size:12.5px;color:var(--ink-2);line-height:1.6;background:var(--paper-3);border:1px dashed var(--line);padding:12px 14px;margin-top:14px;}
+
+footer{padding:14px 24px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+
+.flowSvg text{font-family:var(--mono);}
+@keyframes liftBounce1{0%,100%{transform:translateY(0);}50%{transform:translateY(-55px);}}
+@keyframes liftBounce2{0%,100%{transform:translateY(0);}50%{transform:translateY(-22px);}}
+@keyframes liftBounce3{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.liftCar1{animation:liftBounce1 4.2s ease-in-out infinite;}
+.liftCar2{animation:liftBounce2 3.4s ease-in-out infinite;}
+.liftCar3{animation:liftBounce3 5.1s ease-in-out infinite .6s;}
+@keyframes dotReveal{from{opacity:0;transform:scale(0.2);}to{opacity:.85;transform:scale(1);}}
+.dot.dotAnim{animation:dotReveal .5s ease-out backwards;}
+@keyframes barGrow{from{opacity:0;transform:scaleY(0);}to{opacity:1;transform:scaleY(1);}}
+.vbarBar{transform-origin:bottom;animation:barGrow .7s ease-out backwards;}
+.insightsHead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px;}
+.insightsHead .byline{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);}
+.insightCard{display:flex;gap:12px;padding:12px 14px;margin-bottom:10px;background:var(--paper-3);border:1px solid var(--line-soft);border-left:4px solid var(--line);}
+.insightCard.red{border-left-color:var(--red);}
+.insightCard.amber{border-left-color:var(--amber);}
+.insightCard.green{border-left-color:var(--green);}
+.insightCard.info{border-left-color:var(--blueprint);}
+.insightCard .icon{flex:0 0 22px;width:22px;height:22px;margin-top:1px;}
+.insightCard .body b{display:block;font-size:12.5px;margin-bottom:3px;color:var(--ink);}
+.insightCard .body p{margin:0;font-size:12.5px;line-height:1.55;color:var(--ink-2);}
+.chartWrap svg{width:100%;height:100%;display:block;}
+.marginRow{display:grid;grid-template-columns:148px 1fr 58px;align-items:center;gap:8px;margin-bottom:10px;font-size:11.5px;}
+.marginRow .lbl{color:var(--ink);}
+.marginRowTrack{position:relative;height:18px;background:var(--paper-3);border:1px solid var(--line);}
+.marginRowZero{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink-soft);}
+.marginRowBar{position:absolute;top:1px;bottom:1px;}
+.marginRowVal{font-family:var(--mono);text-align:right;font-weight:700;}
+.vbarWrap{display:flex;align-items:flex-end;gap:6px;padding:4px 2px;}
+.vbarCol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;}
+.vbarBar{width:70%;}
+.vbarLab{font-family:var(--mono);font-size:8.5px;color:var(--ink-soft);margin-top:4px;}
+.badge{display:inline-block;font-family:var(--mono);font-size:10px;padding:1px 7px;border-radius:9px;text-transform:uppercase;letter-spacing:.04em;}
+.badge.green{background:var(--green-tint);color:var(--green);}
+.badge.amber{background:var(--amber-tint);color:var(--amber);}
+.badge.red{background:var(--red-tint);color:var(--red);}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="tickTR"></div><div class="tickBL"></div>
+  <div class="titleblock">
+    <svg class="mark" viewBox="0 0 56 56" fill="none">
+      <rect x="2" y="2" width="52" height="52" stroke="#16305c" stroke-width="2"/>
+      <rect x="9" y="30" width="14" height="18" fill="#2b4c8c" opacity=".18" stroke="#16305c" stroke-width="1.5"/>
+      <rect x="27" y="20" width="20" height="28" fill="#2b4c8c" opacity=".32" stroke="#16305c" stroke-width="1.5"/>
+      <circle cx="16" cy="36" r="2.2" fill="#16305c"/>
+      <circle cx="34" cy="27" r="2.2" fill="#16305c"/>
+      <circle cx="41" cy="27" r="2.2" fill="#16305c"/>
+      <line x1="9" y1="48" x2="47" y2="48" stroke="#16305c" stroke-width="1.5"/>
+    </svg>
+    <div>
+      <h1>Building Traffic Flow Analyser</h1>
+      <p class="sub">Arrival & departure demand · queuing · pedestrian LOS · code egress · vertical transport</p>
+    </div>
+    <div class="metaTable" id="titleMeta">
+      <div><span>Industry</span><b id="metaIndustry">—</b></div>
+      <div><span>Shift</span><b id="metaShift">—</b></div>
+      <div><span>Sheet</span><b>1 / 1 — Rev A</b></div>
+      <div><span>Scale</span><b>NTS</b></div>
+    </div>
+  </div>
+
+  <nav class="tabnav">
+    <button class="tabbtn active" data-tab="doc">Documentation<small>Method &amp; theory</small></button>
+    <button class="tabbtn" data-tab="tab1">01 — Parametric Model<small>Production-grade</small></button>
+    <button class="tabbtn" data-tab="tab2">02 — Thumb Rule<small>Quick estimate</small></button>
+  </nav>
+
+  <main>
+    <!-- ============ DOCUMENTATION ============ -->
+    <section class="view active" id="view-doc">
+      <div class="docGrid">
+
+        <div class="docSection">
+          <h2 class="sectionTitle">00 — What this tool does</h2>
+          <p class="lead">The <b>Building Traffic Flow Analyser</b> models how people move through a building's primary circulation point — arrival, queuing, standing, and departure — and checks that flow against the systems that actually govern it: reception/turnstile throughput, floor space, fire-code egress, and vertical transportation. A lobby is never sized in isolation; it's sized to whichever of these is weakest.</p>
+          <div class="callout"><b>Functional / comfort capacity</b> — how many people the lobby can hold before queues back up or the space feels congested. A design decision, measured against Pedestrian Level of Service (LOS).</div>
+          <div class="callout amber"><b>Life-safety egress capacity</b> — the code-mandated occupant load and required exit width. A hard, non-negotiable ceiling, independent of how the space feels.</div>
+          <p class="lead" style="margin-top:10px">Two ways to use it: <b>Tab 01</b> is the full parametric model (queueing theory, calculated PHF, real elevator traffic formulas). <b>Tab 02</b> is a fast, deliberately conservative thumb-rule check. Both now generate a short <b>Insights</b> panel — plain-language analysis synthesized live from whatever you've entered, not a canned summary.</p>
+          <p class="lead">Running more than one shift? Tab 01's <b>Shift Mix</b> lets you add up to four concurrent shifts, each with its own population share — the Daily Traffic Profile chart combines them by superposition and automatically flags where one shift's departure collides with another's arrival.</p>
+          <p class="note">Default scenario loaded: Industry = FSP / BFSI Global Capability Centre. Shift = General / Day, India (09:00–18:00). Both are changeable in Tab 01.</p>
+        </div>
+
+        <div class="docSection">
+          <h2 class="sectionTitle">01 — Defining "Peak"</h2>
+          <p class="lead">Peak is never a single number. Designing to the worst 5 minutes ever observed wastes area; designing to the daily average undersizes it. The standard approach uses two nested measurements:</p>
+          <div class="formula">Peak Hour Volume (PHV) = Population × % arriving in busiest hour</div><br>
+          <div class="formula">Peak 15-min Volume (V15) = PHV ÷ (4 × PHF)</div>
+          <p class="lead" style="margin-top:10px">PHF — the <b>Peak Hour Factor</b> — captures burstiness. PHF = Hourly Volume ÷ (4 × busiest 15-min volume). A PHF near 1.0 means arrivals spread evenly through the hour; a low PHF (0.6–0.7) means arrivals are bursty, which is the normal pattern at 08:45–09:00. Low PHF is what actually breaks a lobby — the instantaneous crowd is worse than the hourly average suggests.</p>
+          <div id="phfIllustration"></div>
+          <p class="diagramCap">Illustrative 60-minute arrival profile — same total volume, different PHF. A lower PHF concentrates the same people into a sharper spike.</p>
+          <p class="note" style="margin-top:6px">Tab 01 plots your own building's arrival curve overlaid with its departure curve on a real clock, and flags any window where the two overlap — see "Daily Traffic Profile" there.</p>
+        </div>
+
+        <div class="docSection">
+          <h2 class="sectionTitle">02 — Pedestrian Level of Service (Fruin)</h2>
+          <p class="lead">Once you know how many people could be in the lobby at once, check that headcount against space-per-person standards. This is the standard reference used in building and transit-terminal planning for standing/queuing areas:</p>
+          <div class="losRow" id="losIllustration"></div>
+          <p class="note" style="margin-top:10px">Figures are commonly-cited Fruin standing-space boundaries; treat as reference, not statute — confirm against your own project's pedestrian LOS standard where one is specified. Corporate reception lobbies are typically designed to LOS B or C at peak; transit hubs tolerate LOS D.</p>
+        </div>
+
+        <div class="docSection">
+          <h2 class="sectionTitle">03 — Queueing: Little's Law &amp; Erlang C</h2>
+          <p class="lead">A reception desk or turnstile bank is a service system, not just floor space — this is the part most lobby sizing exercises skip, and it's usually where congestion actually comes from.</p>
+          <div id="queueDiagram"></div>
+          <div class="formula">L = λ × W  &nbsp;(Little's Law)</div>
+          <p class="lead" style="margin-top:8px">λ = arrival rate (people/min) · c = number of lanes/servers · μ = service rate per lane (people/min) · W = average time a person spends in the system · L = average number of people in the system at any instant.</p>
+          <p class="lead">If arrivals (λ) sustain above total capacity (c × μ), the queue grows without bound — that is the actual bottleneck, not floor area. This tool solves the exact M/M/c (Erlang C) queue for wait time, then adds a "post-clearance linger" term (people waiting for an elevator or escort) to get the real instantaneous lobby population, which is what the LOS check should be run against — not the raw arrival rate.</p>
+        </div>
+
+        <div class="docSection">
+          <h2 class="sectionTitle">04 — Occupant Load vs. Egress Width</h2>
+          <p class="lead">Two different numbers, often confused. <b>Occupant Load Factor (OLF)</b> is a code-assigned area-per-person figure (e.g. IBC Table 1004.5) used to compute the legal maximum headcount for the space — it is a ceiling, not a design target, and is normally denser (fewer sf/person) than your comfort/LOS target. <b>Egress width</b> is sized off that occupant load, not off your expected traffic:</p>
+          <div class="formula">Required Egress Width (in) = Occupant Load × Width-per-Person Factor</div>
+          <div id="egressDiagram"></div>
+          <p class="note">Width-per-person factors and OLF values vary by code edition, sprinkler status, and jurisdiction — the defaults here are typical IBC-style figures for reference. Verify against the applicable local code before treating results as compliant. This check is scoped to the lobby's own occupant load; full-building egress must be verified separately.</p>
+        </div>
+
+        <div class="docSection">
+          <h2 class="sectionTitle">05 — Vertical Transportation (Lifts)</h2>
+          <p class="lead">In practice, lifts — not the lobby floor — are the most common real bottleneck in a multi-storey building. Elevatoring is sized on the standard 5-minute handling capacity method:</p>
+          <div class="formula">HC5 (%) = (100 × Lifts × Car Capacity × 300) ÷ (RTT × Population Served)</div>
+          <div class="formula">Interval (sec) = RTT ÷ Lifts</div>
+          <div id="liftDiagram"></div>
+          <p class="lead" style="margin-top:8px">RTT = round-trip time of one car (sec). HC5% is the share of the served population that can be moved in any 5-minute window; typical office targets sit around 11–17%. Interval is the average gap between car arrivals; ≤30s reads as excellent, 30–40s adequate, beyond that, queuing at the lift lobby becomes visible. Note the two metrics can disagree — a short interval with too few, too-small cars still yields a poor HC5% once population is large, which is exactly the tension a big single lift bank runs into.</p>
+        </div>
+
+        <div class="docSection">
+          <h2 class="sectionTitle">06 — Governing Constraint</h2>
+          <p class="lead">Five independent checks run in parallel: reception/turnstile throughput, LOS density, code occupant load, egress width, and lift handling capacity. Each is expressed as a <b>margin</b> — (capacity − demand) ÷ capacity, as a percentage — so they can be compared on one scale, the way a structural engineer compares factors of safety across different failure modes.</p>
+          <div class="callout">The system with the <b>lowest margin governs the design</b>. A lobby is never "sized" in isolation — it is sized to its weakest linked system. Positive margin = headroom. Negative margin = that system fails first under the modeled peak.</div>
+        </div>
+
+        <div class="docSection">
+          <h2 class="sectionTitle">07 — Tab 01 vs. Tab 02: why they disagree</h2>
+          <p class="lead">Tab 01 models concurrent occupancy properly — most of the people who arrive in a 15-minute window pass through in seconds and are never all in the lobby at once. Tab 02 (thumb rule) skips that distinction and multiplies the raw 15-minute arrival volume directly by a target density, which is a deliberately conservative, back-of-envelope simplification. Expect Tab 02 to call for noticeably more area and more lifts than Tab 01 — that gap is the value queuing theory adds, not an error in either tab.</p>
+        </div>
+
+        <div class="docSection">
+          <h2 class="sectionTitle">08 — Reading the Insights panel</h2>
+          <p class="lead">Both tabs generate a short <b>Insights</b> block above the detailed tables — a set of plain-language findings written the way a traffic/facilities analyst would summarize a report: a headline verdict, a benchmark comparison for vertical transport, a read on queueing behavior, a density/LOS characterization, the arrival-vs-departure pattern, and a "where to focus next" recommendation.</p>
+          <div class="callout">Every line in that panel is <b>generated live from your current inputs</b> — it is not static boilerplate. Move a slider and the wording changes with it. Treat it as a narrated version of the tables below, not a separate source of truth — if the two ever seem to disagree, the tables are the ground truth and the wording should be read more carefully.</div>
+          <p class="note">Severity color-coding in the Insights panel follows the same red/amber/green convention as the Margin of Safety chart: red = failing at the modeled peak, amber = tight, green = clear headroom.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ TAB 1: PARAMETRIC ============ -->
+    <section class="view" id="view-tab1">
+      <div class="appGrid">
+        <div class="panel" id="t1panel"></div>
+        <div id="t1results"></div>
+      </div>
+    </section>
+
+    <!-- ============ TAB 2: THUMB RULE ============ -->
+    <section class="view" id="view-tab2">
+      <div class="appGrid">
+        <div class="panel" id="t2panel"></div>
+        <div id="t2results"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>BUILDING TRAFFIC FLOW ANALYSER — v2.0</span>
+    <span>All inputs are parametric. Defaults reflect an FSP / BFSI GCC campus on a General (India) shift — adjust in Tab 01 / Tab 02.</span>
+    <span>Reference figures (LOS, OLF, egress factors, HC% targets) are typical industry values — verify against your jurisdiction's current code edition.</span>
+  </footer>
+</div>
+
+<script>
+/* ============================================================
+   UTILITIES
+============================================================ */
+function fmt(n,d=0){ if(!isFinite(n)) return '—'; return n.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function mulberry32(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function factorial(n){ let r=1; for(let i=2;i<=n;i++) r*=i; return r; }
+function erlangC(a,c){
+  if(a<=0) return {Pwait:0,stable:true};
+  if(a>=c) return {Pwait:1,stable:false};
+  let sum=0;
+  for(let k=0;k<c;k++){ sum += Math.pow(a,k)/factorial(k); }
+  const lastTerm=(Math.pow(a,c)/factorial(c))*(c/(c-a));
+  return {Pwait:lastTerm/(sum+lastTerm), stable:true};
+}
+function marginBand(pct){ if(pct<0) return 'red'; if(pct<15) return 'amber'; return 'green'; }
+function marginLabel(pct){ if(pct<0) return 'FAILS AT PEAK'; if(pct<15) return 'TIGHT / MARGINAL'; return 'CLEAR'; }
+function formatClock(t){
+  let totalMin=Math.round(t*60);
+  totalMin=((totalMin%1440)+1440)%1440;
+  const hh=Math.floor(totalMin/60), mm=totalMin%60;
+  return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+}
+function fmtDuration(h){
+  const totalMin=Math.round(h*60);
+  const hh=Math.floor(totalMin/60), mm=totalMin%60;
+  return hh+'h '+String(mm).padStart(2,'0')+'m';
+}
+
+/* ============================================================
+   SVG GAUGE
+============================================================ */
+function polarToCartesian(cx,cy,r,angleDeg){ const rad=angleDeg*Math.PI/180; return {x:cx+r*Math.cos(rad), y:cy-r*Math.sin(rad)}; }
+function arcPath(cx,cy,r,startAngle,endAngle){
+  const start=polarToCartesian(cx,cy,r,startAngle), end=polarToCartesian(cx,cy,r,endAngle);
+  const largeArc=Math.abs(startAngle-endAngle)>180?1:0;
+  return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
+}
+function valueToAngle(v,max){ const vv=clamp(v,0,max); return 180-(vv/max)*180; }
+function drawGauge(svgEl,{value,max,zones,unit='',decimals=0,sub=''}){
+  const cx=110, cy=98, r=82;
+  let html='';
+  let prevAngle=180;
+  zones.forEach(z=>{
+    const angle=valueToAngle(z.to*max,max);
+    html+=`<path d="${arcPath(cx,cy,r,prevAngle,angle)}" stroke="${z.color}" stroke-width="15" fill="none"/>`;
+    prevAngle=angle;
+  });
+  const na=valueToAngle(value,max);
+  const tip=polarToCartesian(cx,cy,r*0.74,na);
+  html+=`<line x1="${cx}" y1="${cy}" x2="${tip.x.toFixed(2)}" y2="${tip.y.toFixed(2)}" stroke="#101826" stroke-width="3" stroke-linecap="round"/>`;
+  html+=`<circle cx="${cx}" cy="${cy}" r="5.5" fill="#101826"/>`;
+  html+=`<text x="${cx}" y="${cy+32}" text-anchor="middle" class="gauge-value">${fmt(value,decimals)}${unit}</text>`;
+  if(sub) html+=`<text x="${cx}" y="${cy+48}" text-anchor="middle" font-family="var(--mono)" font-size="9.5" fill="#55637a">${sub}</text>`;
+  svgEl.setAttribute('viewBox','0 0 220 150');
+  svgEl.innerHTML=html;
+}
+
+/* ============================================================
+   SELF-CONTAINED SVG/DIV CHARTS (no external chart library)
+============================================================ */
+function drawDualAreaChart(svgEl,{bins,width=620,height=250}){
+  const pad={l:40,r:12,t:14,b:26};
+  const innerW=width-pad.l-pad.r, innerH=height-pad.t-pad.b;
+  const ts=bins.map(b=>b.t);
+  const tMin=Math.min(...ts), tMax=Math.max(...ts);
+  const maxV=Math.max(...bins.map(b=>Math.max(b.arrival,b.departure)))*1.15||1;
+  const xScale=t=>pad.l+((t-tMin)/(tMax-tMin))*innerW;
+  const yScale=v=>pad.t+innerH-(v/maxV)*innerH;
+  const linePath=key=>bins.map((b,i)=>(i===0?'M':'L')+xScale(b.t).toFixed(1)+' '+yScale(b[key]).toFixed(1)).join(' ');
+  const closeBase=path=>path+` L ${xScale(ts[ts.length-1]).toFixed(1)} ${(pad.t+innerH).toFixed(1)} L ${xScale(ts[0]).toFixed(1)} ${(pad.t+innerH).toFixed(1)} Z`;
+  const overlapLine=bins.map((b,i)=>(i===0?'M':'L')+xScale(b.t).toFixed(1)+' '+yScale(Math.min(b.arrival,b.departure)).toFixed(1)).join(' ');
+
+  let grid='';
+  for(let i=0;i<=4;i++){
+    const gy=pad.t+innerH-(i/4)*innerH, gv=(i/4)*maxV;
+    grid+=`<line x1="${pad.l}" y1="${gy.toFixed(1)}" x2="${width-pad.r}" y2="${gy.toFixed(1)}" stroke="#dde2e8" stroke-width="1"/>`;
+    grid+=`<text x="${pad.l-6}" y="${(gy+3).toFixed(1)}" font-size="9" text-anchor="end" fill="#55637a">${gv.toFixed(0)}</text>`;
+  }
+  const rangeHours=tMax-tMin;
+  const tickStep = rangeHours>10?2:(rangeHours>4?1:0.5);
+  let xticks='';
+  const firstTick=Math.ceil(tMin/tickStep)*tickStep;
+  for(let t=firstTick;t<=tMax+1e-6;t+=tickStep){
+    const xx=xScale(t);
+    xticks+=`<text x="${xx.toFixed(1)}" y="${height-6}" font-size="8.5" text-anchor="middle" fill="#55637a">${formatClock(t)}</text>`;
+    xticks+=`<line x1="${xx.toFixed(1)}" y1="${(pad.t+innerH).toFixed(1)}" x2="${xx.toFixed(1)}" y2="${(pad.t+innerH+4).toFixed(1)}" stroke="#101826" stroke-width="1"/>`;
+  }
+  svgEl.setAttribute('viewBox',`0 0 ${width} ${height}`);
+  svgEl.innerHTML=`${grid}
+    <path d="${closeBase(linePath('arrival'))}" fill="#2b4c8c" opacity="0.14"/>
+    <path d="${closeBase(linePath('departure'))}" fill="#c2660c" opacity="0.14"/>
+    <path d="${closeBase(overlapLine)}" fill="#7a2f8c" opacity="0.40"/>
+    <path d="${linePath('arrival')}" stroke="#2b4c8c" stroke-width="2.2" fill="none"/>
+    <path d="${linePath('departure')}" stroke="#c2660c" stroke-width="2.2" fill="none"/>
+    <line x1="${pad.l}" y1="${(pad.t+innerH).toFixed(1)}" x2="${width-pad.r}" y2="${(pad.t+innerH).toFixed(1)}" stroke="#101826" stroke-width="1.2"/>
+    ${xticks}`;
+}
+function drawMarginChart(container,items){
+  container.innerHTML='';
+  const maxAbs=Math.max(40,...items.map(i=>Math.abs(i.margin)));
+  items.forEach(it=>{
+    const band=marginBand(it.margin);
+    const color=band==='red'?'#b23a2e':band==='amber'?'#c2660c':'#1e7a46';
+    const pct=clamp(Math.abs(it.margin)/maxAbs*50,0,50);
+    const row=document.createElement('div');
+    row.className='marginRow';
+    const barStyle= it.margin>=0 ? `left:50%;width:${pct}%;background:${color};` : `right:50%;width:${pct}%;background:${color};`;
+    row.innerHTML=`<div class="lbl">${it.name}</div>
+      <div class="marginRowTrack"><div class="marginRowZero"></div><div class="marginRowBar" style="${barStyle}"></div></div>
+      <div class="marginRowVal" style="color:${color}">${it.margin>=0?'+':''}${fmt(it.margin,1)}%</div>`;
+    container.appendChild(row);
+  });
+}
+function drawSimpleVBars(container,{labels,values,color,height=110}){
+  container.innerHTML='';
+  const wrap=document.createElement('div');
+  wrap.className='vbarWrap'; wrap.style.height=height+'px';
+  const maxV=Math.max(...values);
+  values.forEach((v,i)=>{
+    const col=document.createElement('div'); col.className='vbarCol'; col.style.height='100%';
+    const bar=document.createElement('div'); bar.className='vbarBar';
+    bar.style.background=color; bar.style.height=(v/maxV*82)+'%';
+    bar.style.animationDelay=(i*90)+'ms';
+    const lab=document.createElement('div'); lab.className='vbarLab'; lab.textContent=labels[i];
+    col.appendChild(bar); col.appendChild(lab);
+    wrap.appendChild(col);
+  });
+  container.appendChild(wrap);
+}
+
+/* ============================================================
+   DOT-DENSITY ILLUSTRATION
+============================================================ */
+function renderDotBox(container,{sfPerPerson,boxSf=100,seed=7,maxDots=110,heightPx=100,animate=false}){
+  container.innerHTML='';
+  const box=document.createElement('div');
+  box.className='dotbox';
+  box.style.height=heightPx+'px';
+  let n = Math.max(1, Math.round(boxSf/Math.max(sfPerPerson,0.4)));
+  n=Math.min(n,maxDots);
+  const rand=mulberry32(seed);
+  for(let i=0;i<n;i++){
+    const dot=document.createElement('span');
+    dot.className='dot'+(animate?' dotAnim':'');
+    if(animate) dot.style.animationDelay=(i*14)+'ms';
+    dot.style.left=(4+rand()*92)+'%';
+    dot.style.top=(6+rand()*88)+'%';
+    box.appendChild(dot);
+  }
+  container.appendChild(box);
+}
+
+/* ============================================================
+   LOS REFERENCE TABLE
+============================================================ */
+const LOS_LEVELS=[
+  {code:'A',min:13,illus:15,desc:'Free circulation, no interference between pedestrians'},
+  {code:'B',min:10,illus:11.5,desc:'Adequate space, occasional minor conflicts'},
+  {code:'C',min:7, illus:8.5, desc:'Comfortable standing, circulation restricted'},
+  {code:'D',min:3, illus:5,   desc:'Limited flow, personal space compromised'},
+  {code:'E',min:2, illus:2.5, desc:'Touching distance, shuffling movement only'},
+  {code:'F',min:0, illus:1.5, desc:'Crowd-crush risk, virtually immobile'},
+];
+
+/* ============================================================
+   DOCUMENTATION: static illustrations
+============================================================ */
+function buildDocIllustrations(){
+  // LOS cards
+  const losRow=document.getElementById('losIllustration');
+  losRow.innerHTML='';
+  LOS_LEVELS.forEach((lv,i)=>{
+    const card=document.createElement('div');
+    card.className='losCard';
+    card.innerHTML=`<div class="code">LOS ${lv.code}</div><div class="sfp">≥ ${lv.min} sf/person</div>`;
+    const boxHolder=document.createElement('div');
+    card.appendChild(boxHolder);
+    const desc=document.createElement('div');
+    desc.className='desc';
+    desc.textContent=lv.desc;
+    card.appendChild(desc);
+    losRow.appendChild(card);
+    renderDotBox(boxHolder,{sfPerPerson:lv.illus, boxSf:100, seed:20+i, heightPx:78, animate:true});
+  });
+
+  // PHF illustration: two small bar charts, high PHF vs low PHF, same total volume
+  const phfDiv=document.getElementById('phfIllustration');
+  const wrap=document.createElement('div');
+  wrap.style.display='grid'; wrap.style.gridTemplateColumns='1fr 1fr'; wrap.style.gap='16px'; wrap.style.maxWidth='760px';
+  const w1=document.createElement('div'); w1.innerHTML='<div class="note" style="margin-bottom:4px">PHF ≈ 0.90 (even)</div>';
+  const b1=document.createElement('div'); w1.appendChild(b1);
+  const w2=document.createElement('div'); w2.innerHTML='<div class="note" style="margin-bottom:4px">PHF ≈ 0.60 (bursty)</div>';
+  const b2=document.createElement('div'); w2.appendChild(b2);
+  wrap.appendChild(w1); wrap.appendChild(w2);
+  phfDiv.appendChild(wrap);
+  const binLabels=['0-15','15-30','30-45','45-60'];
+  const even=[24,26,25,25], bursty=[12,44,30,14]; // both sum ~100
+  drawSimpleVBars(b1,{labels:binLabels,values:even,color:'#2b4c8c'});
+  drawSimpleVBars(b2,{labels:binLabels,values:bursty,color:'#c2660c'});
+
+  // Queue diagram
+  const q=document.getElementById('queueDiagram');
+  q.innerHTML=`<svg class="diagram flowSvg" viewBox="0 0 800 160">
+    <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#16305c"/></marker></defs>
+    <text x="40" y="30" font-size="12" fill="#55637a">λ (arrival rate)</text>
+    <line x1="20" y1="80" x2="130" y2="80" stroke="#16305c" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="140" y="50" width="110" height="60" fill="#e3eaf6" stroke="#2b4c8c" stroke-width="1.5"/>
+    <text x="195" y="75" font-size="12" text-anchor="middle" fill="#101826">Queue</text>
+    <text x="195" y="92" font-size="10" text-anchor="middle" fill="#55637a">Wq</text>
+    <line x1="250" y1="80" x2="320" y2="80" stroke="#16305c" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="330" y="40" width="150" height="80" fill="#dcefe3" stroke="#1e7a46" stroke-width="1.5"/>
+    <text x="405" y="70" font-size="12" text-anchor="middle" fill="#101826">Servers (c, μ)</text>
+    <text x="405" y="88" font-size="10" text-anchor="middle" fill="#55637a">Reception / turnstiles</text>
+    <text x="405" y="104" font-size="10" text-anchor="middle" fill="#55637a">service rate μ each</text>
+    <line x1="480" y1="80" x2="560" y2="80" stroke="#16305c" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="570" y="50" width="150" height="60" fill="#faead4" stroke="#c2660c" stroke-width="1.5"/>
+    <text x="645" y="72" font-size="12" text-anchor="middle" fill="#101826">Linger / wait</text>
+    <text x="645" y="90" font-size="10" text-anchor="middle" fill="#55637a">for lift or escort</text>
+    <line x1="720" y1="80" x2="780" y2="80" stroke="#16305c" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="740" y="30" font-size="12" fill="#55637a">exits lobby</text>
+    <text x="405" y="145" font-size="11" text-anchor="middle" fill="#101826" font-weight="700">L (people in lobby at any instant) = λ × [Wq + 1/μ + linger time]</text>
+    <circle r="5" fill="#2b4c8c"><animateMotion path="M20,80 L780,80" dur="6s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle r="5" fill="#2b4c8c" opacity="0.7"><animateMotion path="M20,80 L780,80" dur="6s" begin="1.5s" repeatCount="indefinite"/></circle>
+    <circle r="5" fill="#2b4c8c" opacity="0.5"><animateMotion path="M20,80 L780,80" dur="6s" begin="3s" repeatCount="indefinite"/></circle>
+    <circle r="5" fill="#2b4c8c" opacity="0.3"><animateMotion path="M20,80 L780,80" dur="6s" begin="4.5s" repeatCount="indefinite"/></circle>
+  </svg>`;
+
+  // Egress diagram
+  const e=document.getElementById('egressDiagram');
+  e.innerHTML=`<svg class="diagram flowSvg" viewBox="0 0 760 130">
+    <rect x="20" y="20" width="200" height="90" fill="#f4f6f9" stroke="#c7cdd6"/>
+    <text x="120" y="65" font-size="12" text-anchor="middle" fill="#101826">Lobby</text>
+    <text x="120" y="82" font-size="10" text-anchor="middle" fill="#55637a">Occupant Load = Area ÷ OLF</text>
+    <line x1="220" y1="45" x2="300" y2="45" stroke="#16305c" stroke-width="10"/>
+    <line x1="220" y1="85" x2="300" y2="85" stroke="#16305c" stroke-width="10"/>
+    <text x="260" y="35" font-size="10" text-anchor="middle" fill="#55637a">exit doors</text>
+    <text x="360" y="45" font-size="11" fill="#101826">clear width (in) ≥</text>
+    <text x="360" y="85" font-size="11" fill="#101826">Occupant Load × factor</text>
+    <rect x="580" y="20" width="160" height="90" fill="#f8dfdb" stroke="#b23a2e"/>
+    <text x="660" y="60" font-size="11" text-anchor="middle" fill="#101826">If available &lt;</text>
+    <text x="660" y="76" font-size="11" text-anchor="middle" fill="#101826">required → FAIL</text>
+    <text x="660" y="92" font-size="10" text-anchor="middle" fill="#55637a">code violation</text>
+    <circle r="4.5" fill="#16305c"><animateMotion path="M150,45 L340,45" dur="2.6s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle r="4.5" fill="#16305c" opacity="0.6"><animateMotion path="M150,45 L340,45" dur="2.6s" begin="0.9s" repeatCount="indefinite"/></circle>
+    <circle r="4.5" fill="#16305c"><animateMotion path="M150,85 L340,85" dur="2.6s" begin="0.45s" repeatCount="indefinite"/></circle>
+    <circle r="4.5" fill="#16305c" opacity="0.6"><animateMotion path="M150,85 L340,85" dur="2.6s" begin="1.35s" repeatCount="indefinite"/></circle>
+  </svg>`;
+
+  // Lift diagram
+  const l=document.getElementById('liftDiagram');
+  l.innerHTML=`<svg class="diagram flowSvg" viewBox="0 0 760 150">
+    <rect x="30" y="20" width="30" height="110" fill="#e3eaf6" stroke="#2b4c8c"/>
+    <rect x="66" y="20" width="30" height="110" fill="#e3eaf6" stroke="#2b4c8c"/>
+    <rect x="102" y="20" width="30" height="110" fill="#e3eaf6" stroke="#2b4c8c"/>
+    <rect x="38" y="90" width="14" height="30" fill="#2b4c8c" class="liftCar1"/>
+    <rect x="74" y="50" width="14" height="30" fill="#2b4c8c" class="liftCar2"/>
+    <rect x="110" y="30" width="14" height="30" fill="#2b4c8c" class="liftCar3"/>
+    <text x="80" y="145" font-size="10" text-anchor="middle" fill="#55637a">lift bank (L cars)</text>
+    <path d="M170,60 C 230,20 300,20 350,60" stroke="#16305c" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+    <path d="M350,70 C 300,110 230,110 170,70" stroke="#16305c" stroke-width="1.5" fill="none" stroke-dasharray="3,3"/>
+    <text x="260" y="20" font-size="10" text-anchor="middle" fill="#55637a">round trip time (RTT)</text>
+    <rect x="380" y="30" width="340" height="90" fill="#f4f6f9" stroke="#c7cdd6"/>
+    <text x="550" y="55" font-size="12" text-anchor="middle" fill="#101826" font-weight="700">HC5% = 100·L·CC·300 ÷ (RTT·Pop)</text>
+    <text x="550" y="78" font-size="11" text-anchor="middle" fill="#101826">Interval = RTT ÷ L</text>
+    <text x="550" y="100" font-size="10" text-anchor="middle" fill="#55637a">target HC5 ≈ 11–17% · target interval ≤ 30s</text>
+  </svg>`;
+}
+
+/* ============================================================
+   SCENARIO PRESETS — Industry &amp; Shift
+   Selecting one of these overwrites the fields it drives; every
+   field remains individually editable afterward.
+============================================================ */
+const INDUSTRY_PRESETS={
+  fsp_bfsi:      {label:'FSP / BFSI GCC',              short:'FSP / BFSI GCC',      serviceRate:15, lingerTime:150, carOcc:1.15, bikeOcc:1.05, codeOLF:5},
+  it_tech:       {label:'IT / Tech Services',           short:'IT / Tech Services',  serviceRate:20, lingerTime:90,  carOcc:1.15, bikeOcc:1.05, codeOLF:5},
+  manufacturing: {label:'Manufacturing / Plant',         short:'Manufacturing / Plant',serviceRate:10, lingerTime:180, carOcc:1.20, bikeOcc:1.15, codeOLF:7},
+  corporate_hq:  {label:'Corporate HQ / Mixed-Use',      short:'Corporate HQ',        serviceRate:12, lingerTime:200, carOcc:1.10, bikeOcc:1.00, codeOLF:5},
+  coworking:     {label:'Co-working / Flex Campus',      short:'Co-working / Flex',   serviceRate:18, lingerTime:100, carOcc:1.05, bikeOcc:1.00, codeOLF:5},
+};
+const SHIFT_PRESETS={
+  general_india: {label:'General / Day — India (09:00–18:00)',        short:'General — India',    peakHourPct:60, phf:0.70, arrivalPeakTime:9.00, hoursToDeparturePeak:9.00},
+  india_apac:    {label:'India / APAC (06:30–15:30)',                 short:'India / APAC',       peakHourPct:65, phf:0.72, arrivalPeakTime:6.50, hoursToDeparturePeak:9.00},
+  uk_europe:     {label:'UK / Europe (13:00–22:00)',                  short:'UK / Europe',        peakHourPct:68, phf:0.68, arrivalPeakTime:13.00,hoursToDeparturePeak:9.00},
+  us_east:       {label:'US – East Coast (18:30–03:30)',              short:'US – East Coast',    peakHourPct:72, phf:0.62, arrivalPeakTime:18.50,hoursToDeparturePeak:9.00},
+  us_west:       {label:'US – West Coast (21:30–06:30)',              short:'US – West Coast',    peakHourPct:74, phf:0.60, arrivalPeakTime:21.50,hoursToDeparturePeak:9.00},
+  rotational:    {label:'Rotational A/B/C (round-the-clock)',         short:'Rotational A/B/C',   peakHourPct:62, phf:0.65, arrivalPeakTime:7.00, hoursToDeparturePeak:0.50},
+  multi_shift:   {label:'Multi-Shift Campus (bidirectional changeover)',short:'Multi-Shift Changeover', peakHourPct:70, phf:0.55, arrivalPeakTime:14.00,hoursToDeparturePeak:0.50},
+};
+// Thumb-rule tab uses cruder round-number equivalents of the same shift patterns
+const THUMB_SHIFT_PRESETS={
+  general_india:{peakHourPct:70, sub15Pct:30},
+  india_apac:   {peakHourPct:75, sub15Pct:30},
+  uk_europe:    {peakHourPct:75, sub15Pct:35},
+  us_east:      {peakHourPct:80, sub15Pct:35},
+  us_west:      {peakHourPct:80, sub15Pct:35},
+  rotational:   {peakHourPct:70, sub15Pct:30},
+  multi_shift:  {peakHourPct:80, sub15Pct:40},
+};
+
+/* ============================================================
+   FIELD CONFIG — TAB 1 (parametric)
+============================================================ */
+const T1_GROUPS=[
+ {name:'Daily timing — when it happens', noteFn:s=>(s.shiftMix&&s.shiftMix.length>1)?'<span style="color:var(--amber)">Inactive — multiple shifts are configured, so each uses its own preset timing (see Shift Mix above).</span>':null, fields:[
+   {key:'arrivalPeakTime',label:'Arrival Peak Time',unit:'24h clock',min:0,max:23.75,step:0.25,def:9.00,dec:2,formatFn:v=>'≈ '+formatClock(v)},
+   {key:'hoursToDeparturePeak',label:'Hours to Departure Peak',unit:'hours',min:0.25,max:16,step:0.25,def:9.00,dec:2,formatFn:v=>'≈ '+fmtDuration(v)},
+ ]},
+ {name:'Demand — who arrives', fields:[
+   {key:'population',label:'Total Headcount',unit:'people',min:500,max:30000,step:100,def:9000},
+   {key:'carSpaces',label:'Car Parking Spaces',unit:'spaces',min:0,max:5000,step:10,def:1000},
+   {key:'carOcc',label:'Car Occupancy Factor',unit:'ppl/car',min:1,max:2,step:0.05,def:1.15,dec:2},
+   {key:'bikeSpaces',label:'Two-Wheeler Spaces',unit:'spaces',min:0,max:3000,step:10,def:300},
+   {key:'bikeOcc',label:'Two-Wheeler Occupancy',unit:'ppl/bike',min:1,max:1.5,step:0.05,def:1.05,dec:2},
+   {key:'peakHourPct',label:'% Population in Peak Hour',unit:'%',min:30,max:90,step:1,def:60},
+ ]},
+ {name:'Reception service', fields:[
+   {key:'lanes',label:'Reception Lanes / Turnstiles',unit:'lanes',min:1,max:30,step:1,def:10},
+   {key:'serviceRate',label:'Service Rate per Lane (μ)',unit:'ppl/min',min:4,max:30,step:1,def:15},
+   {key:'lingerTime',label:'Post-Clearance Linger Time',unit:'sec',min:0,max:300,step:10,def:150},
+ ]},
+ {name:'Physical — space &amp; egress', fields:[
+   {key:'lobbyArea',label:'Reception Lobby Area',unit:'sf',min:500,max:20000,step:100,def:5000},
+   {key:'codeOLF',label:'Code Occupant Load Factor',unit:'sf/person',min:2,max:15,step:0.5,def:5,dec:1},
+   {key:'egressWidthFactor',label:'Egress Width Factor',unit:'in/person',min:0.15,max:0.3,step:0.01,def:0.20,dec:2},
+   {key:'availableEgressWidth',label:'Available Clear Egress Width',unit:'inches',min:24,max:400,step:6,def:180},
+ ]},
+ {name:'Vertical transport — lifts', fields:[
+   {key:'lifts',label:'Number of Lifts',unit:'lifts',min:1,max:40,step:1,def:10},
+   {key:'carCapacity',label:'Lift Car Capacity',unit:'people',min:6,max:24,step:1,def:13},
+   {key:'rtt',label:'Round Trip Time (RTT)',unit:'sec',min:60,max:220,step:5,def:120},
+   {key:'popServedPct',label:'% Population Served by Bank',unit:'%',min:10,max:100,step:5,def:100},
+   {key:'targetHC5',label:'Target 5-min Handling Capacity',unit:'%',min:8,max:25,step:1,def:13},
+ ]},
+];
+const LOS_SELECT_DEFAULT=7; // LOS C
+
+let T1_STATE={};
+T1_GROUPS.forEach(g=>g.fields.forEach(f=>T1_STATE[f.key]=f.def));
+T1_STATE.losTarget=LOS_SELECT_DEFAULT;
+T1_STATE.industryPreset='fsp_bfsi';
+T1_STATE.shiftPreset='general_india';
+T1_STATE.shiftMix=[{shiftKey:'general_india', pct:100}];
+T1_STATE.phf=0.70;
+T1_STATE.phfMode='direct'; // 'direct' or 'derived'
+T1_STATE.q1=20; T1_STATE.q2=35; T1_STATE.q3=30; T1_STATE.q4=15; // % of peak hour, per 15-min quarter
+
+/* ============================================================
+   FIELD CONFIG — TAB 2 (thumb rule)
+============================================================ */
+const T2_GROUPS=[
+ {name:'Population &amp; peak (thumb)', fields:[
+   {key:'population',label:'Total Headcount',unit:'people',min:500,max:30000,step:100,def:9000},
+   {key:'peakHourPct',label:'% Arriving in Peak Hour',unit:'%',min:40,max:90,step:5,def:70},
+   {key:'sub15Pct',label:'% of Peak Hour in Busiest 15-min',unit:'%',min:15,max:50,step:5,def:30},
+ ]},
+ {name:'Lobby area rule', fields:[
+   {key:'densityTarget',label:'Target Density (rule of thumb)',unit:'sf/person',min:5,max:20,step:1,def:10},
+   {key:'lobbyArea',label:'Actual Lobby Area',unit:'sf',min:500,max:20000,step:100,def:5000},
+ ]},
+ {name:'Reception lanes rule', fields:[
+   {key:'laneRate',label:'Assumed Throughput per Lane',unit:'ppl/min',min:5,max:20,step:1,def:10},
+   {key:'actualLanes',label:'Actual Reception Lanes',unit:'lanes',min:1,max:30,step:1,def:10},
+ ]},
+ {name:'Elevator rule', fields:[
+   {key:'elevatorRatio',label:'Rule-of-Thumb Ratio',unit:'ppl/lift',min:100,max:300,step:25,def:175},
+   {key:'actualLifts',label:'Actual Number of Lifts',unit:'lifts',min:1,max:40,step:1,def:10},
+ ]},
+];
+let T2_STATE={};
+T2_GROUPS.forEach(g=>g.fields.forEach(f=>T2_STATE[f.key]=f.def));
+T2_STATE.shiftPreset='general_india';
+
+/* ============================================================
+   INPUT PANEL RENDERER (config-driven)
+============================================================ */
+function buildPanel(container,groups,state,onChange,extraFactory,topExtraFactory){
+  container.innerHTML='';
+  if(topExtraFactory) container.appendChild(topExtraFactory());
+  groups.forEach(g=>{
+    const gEl=document.createElement('div'); gEl.className='panelGroup';
+    const h=document.createElement('h4'); h.innerHTML=g.name; gEl.appendChild(h);
+    if(g.noteFn){
+      const gn=g.noteFn(state);
+      if(gn){ const gnEl=document.createElement('div'); gnEl.className='note'; gnEl.style.margin='0 0 8px'; gnEl.innerHTML=gn; gEl.appendChild(gnEl); }
+    }
+    g.fields.forEach(f=>{
+      const field=document.createElement('div'); field.className='field';
+      field.innerHTML=`<label>${f.label} <span class="unit">${f.unit}</span></label>`;
+      const row=document.createElement('div'); row.className='fieldRow';
+      const range=document.createElement('input'); range.type='range'; range.min=f.min; range.max=f.max; range.step=f.step; range.value=state[f.key];
+      const num=document.createElement('input'); num.type='number'; num.min=f.min; num.max=f.max; num.step=f.step; num.value= f.dec? Number(state[f.key]).toFixed(f.dec) : state[f.key];
+      range.addEventListener('input',()=>{ state[f.key]=parseFloat(range.value); num.value= f.dec? state[f.key].toFixed(f.dec): state[f.key]; onChange(); });
+      num.addEventListener('input',()=>{ let v=parseFloat(num.value); if(isNaN(v))return; v=clamp(v,f.min,f.max); state[f.key]=v; range.value=v; onChange(); });
+      row.appendChild(range); row.appendChild(num);
+      field.appendChild(row);
+      if(f.formatFn){
+        const cap=document.createElement('div'); cap.className='note'; cap.style.marginTop='2px';
+        cap.textContent=f.formatFn(state[f.key]);
+        field.appendChild(cap);
+        const updateCap=()=>{ cap.textContent=f.formatFn(state[f.key]); };
+        range.addEventListener('input',updateCap);
+        num.addEventListener('input',updateCap);
+      }
+      gEl.appendChild(field);
+    });
+    container.appendChild(gEl);
+  });
+  if(extraFactory) container.appendChild(extraFactory());
+  const resetBtn=document.createElement('button'); resetBtn.className='resetBtn'; resetBtn.textContent='Reset to Default Scenario';
+  resetBtn.addEventListener('click',()=>{
+    groups.forEach(g=>g.fields.forEach(f=>state[f.key]=f.def));
+    if(state.losTarget!==undefined) state.losTarget=LOS_SELECT_DEFAULT;
+    if(state.industryPreset!==undefined) state.industryPreset='fsp_bfsi';
+    if(state.shiftPreset!==undefined) state.shiftPreset='general_india';
+    if(state.phfMode!==undefined){ state.phfMode='direct'; state.phf=SHIFT_PRESETS.general_india.phf; state.q1=20; state.q2=35; state.q3=30; state.q4=15; }
+    if(state.shiftMix!==undefined){ state.shiftMix=[{shiftKey:'general_india', pct:100}]; }
+    buildPanel(container,groups,state,onChange,extraFactory,topExtraFactory);
+    onChange();
+    if(typeof updateTitleMeta==='function') updateTitleMeta();
+  });
+  container.appendChild(resetBtn);
+}
+
+/* ============================================================
+   DAILY TRAFFIC PROFILE — arrival curve overlaid with departure
+   curve on a real clock, with automatic overlap ("common peak")
+   detection. Both curves are the same trapezoid shape (calibrated
+   to Peak Hour Volume & PHF); departure uses a lower effective PHF
+   because egress is typically burstier than arrival.
+============================================================ */
+function computeTrapezoidParams(PHV,phf){
+  const V15=PHV/(4*phf);
+  const hTop=V15/15; // people/min at the busiest 15-min
+  let hBase=(PHV-15*hTop-22.5*hTop)/22.5;
+  hBase=Math.max(hBase, hTop*0.05);
+  const shoulder=hBase*0.35;
+  return {hTop,hBase,shoulder};
+}
+function trapezoidValueAt(relMin,p){
+  const at=Math.abs(relMin);
+  if(at<=7.5) return p.hTop;
+  if(at<=30) return p.hTop + (p.hBase-p.hTop)*((at-7.5)/22.5);
+  if(at<=45) return p.hBase + (p.shoulder-p.hBase)*((at-30)/15);
+  return p.shoulder*0.5;
+}
+function buildDayProfile(s){
+  const mix = (s.shiftMix && s.shiftMix.length) ? s.shiftMix : [{shiftKey:s.shiftPreset||'general_india', pct:100}];
+  const totalPct = mix.reduce((sum,m)=>sum+m.pct,0) || 100;
+  const singleShift = mix.length===1;
+
+  const shiftCurves = mix.map(m=>{
+    const preset = SHIFT_PRESETS[m.shiftKey] || SHIFT_PRESETS.general_india;
+    const popShare = s.population * (m.pct/totalPct);
+    // Single shift: respect the user's own PHF-mode / peak-hour overrides (unchanged prior behavior).
+    // Multiple shifts: each shift uses its own preset's timing & PHF — no per-shift override UI.
+    const peakHourPct = singleShift ? s.peakHourPct : preset.peakHourPct;
+    const phf = singleShift ? getEffectivePHF(s) : preset.phf;
+    const arrivalPeakTime = singleShift ? s.arrivalPeakTime : preset.arrivalPeakTime;
+    const hoursToDeparturePeak = singleShift ? s.hoursToDeparturePeak : preset.hoursToDeparturePeak;
+
+    const PHV = popShare * (peakHourPct/100);
+    const arrParams = computeTrapezoidParams(PHV, phf);
+    const depPHF = clamp(phf*0.78, 0.40, 0.95);
+    const depParams = computeTrapezoidParams(PHV, depPHF);
+    return {start:arrivalPeakTime, end:arrivalPeakTime+hoursToDeparturePeak, arrParams, depParams, label:preset.short, PHV, popShare};
+  });
+
+  let winStart=Infinity, winEnd=-Infinity;
+  shiftCurves.forEach(sc=>{ winStart=Math.min(winStart, sc.start-1.25); winEnd=Math.max(winEnd, sc.end+1.25); });
+
+  const bins=[];
+  for(let t=winStart;t<=winEnd+1e-6;t+=5/60){
+    let totalArr=0, totalDep=0;
+    shiftCurves.forEach(sc=>{
+      const relArr=(t-sc.start)*60, relDep=(t-sc.end)*60;
+      totalArr += Math.max(trapezoidValueAt(relArr,sc.arrParams),0);
+      totalDep += Math.max(trapezoidValueAt(relDep,sc.depParams),0);
+    });
+    bins.push({t, arrival:totalArr, departure:totalDep});
+  }
+  const PHV = shiftCurves.reduce((sum,sc)=>sum+sc.PHV,0);
+  return {bins, shiftCurves, PHV,
+    start: shiftCurves[0].start, end: shiftCurves[0].end,
+    multiShift: !singleShift};
+}
+function analyzeOverlap(bins){
+  let maxOverlap=0;
+  bins.forEach(b=>{ const o=Math.min(b.arrival,b.departure); if(o>maxOverlap) maxOverlap=o; });
+  const bigPeak=Math.max(...bins.map(b=>Math.max(b.arrival,b.departure)));
+  const significant = maxOverlap > bigPeak*0.08;
+  let windowStart=null, windowEnd=null;
+  if(significant){
+    const thresh=maxOverlap*0.4;
+    bins.forEach(b=>{ const o=Math.min(b.arrival,b.departure); if(o>=thresh){ if(windowStart===null) windowStart=b.t; windowEnd=b.t; } });
+  }
+  return {maxOverlap,significant,windowStart,windowEnd,bigPeak};
+}
+
+/* ============================================================
+   PHF — either typed/preset directly, or calculated from a
+   4-quarter arrival split (PHF = 1 / (4 × busiest-quarter fraction))
+============================================================ */
+function getEffectivePHF(s){
+  if(s.phfMode==='derived'){
+    const sum=s.q1+s.q2+s.q3+s.q4;
+    const maxQ=Math.max(s.q1,s.q2,s.q3,s.q4);
+    if(sum<=0) return 0.5;
+    return clamp(1/(4*(maxQ/sum)), 0.25, 1.0);
+  }
+  return s.phf;
+}
+
+/* ============================================================
+   TAB 1 — CALCULATION
+============================================================ */
+function computeTab1(s){
+  const carPeople=s.carSpaces*s.carOcc, bikePeople=s.bikeSpaces*s.bikeOcc;
+  const otherPeople=Math.max(0,s.population-carPeople-bikePeople);
+
+  const dp=buildDayProfile(s); // single source of truth for arrival timing, single- or multi-shift
+  const lambda=Math.max(...dp.bins.map(b=>b.arrival));
+  const PHV=dp.PHV;
+  const V15=lambda*15;
+
+  const mu=s.serviceRate, c=s.lanes;
+  const a=lambda/mu, rho=a/c;
+  const erl=erlangC(a,c);
+  let Wq=0,W=0,Lservice=0;
+  const stable=erl.stable;
+  if(stable){ Wq=erl.Pwait/(c*mu-lambda); W=Wq+1/mu; Lservice=lambda*W; }
+  const lingerMin=s.lingerTime/60;
+  const Llinger=lambda*lingerMin;
+  const Ltotal= stable ? (Lservice+Llinger) : Infinity;
+
+  const density= stable ? s.lobbyArea/Ltotal : 0;
+  const occupantLoadMax=s.lobbyArea/s.codeOLF;
+  const requiredEgressWidth=occupantLoadMax*s.egressWidthFactor;
+  const egressMargin=((s.availableEgressWidth-requiredEgressWidth)/s.availableEgressWidth)*100;
+
+  const popServed=s.population*(s.popServedPct/100);
+  const interval=s.rtt/s.lifts;
+  const hc5=(100*s.lifts*s.carCapacity*300)/(s.rtt*popServed);
+
+  const marginReception=((c*mu-lambda)/(c*mu))*100;
+  const marginDensity= stable ? ((density-s.losTarget)/s.losTarget)*100 : -100;
+  const marginCode= stable ? ((occupantLoadMax-Ltotal)/occupantLoadMax)*100 : -100;
+  const marginEgress=egressMargin;
+  const marginElevHC=((hc5-s.targetHC5)/s.targetHC5)*100;
+  const marginElevInterval=((30-interval)/30)*100;
+  const marginElevator=Math.min(marginElevHC,marginElevInterval);
+
+  const checks=[
+    {name:'Reception / Turnstiles',margin:marginReception,detail:`${fmt(c*mu)} ppl/min capacity vs ${fmt(lambda,1)} ppl/min demand`},
+    {name:'Lobby Density (LOS)',margin:marginDensity,detail: stable? `${fmt(density,1)} sf/person actual vs ${fmt(s.losTarget,1)} target`:'queue unstable'},
+    {name:'Code Occupant Load',margin:marginCode,detail: stable? `${fmt(Ltotal)} at peak vs ${fmt(occupantLoadMax)} legal max`:'queue unstable'},
+    {name:'Egress Width',margin:marginEgress,detail:`${fmt(s.availableEgressWidth)} in available vs ${fmt(requiredEgressWidth)} in required`},
+    {name:'Lift Handling Capacity',margin:marginElevator,detail:`HC5 ${fmt(hc5,1)}% vs target ${fmt(s.targetHC5,1)}% · interval ${fmt(interval,1)}s`},
+  ];
+  checks.sort((x,y)=>x.margin-y.margin);
+
+  return {carPeople,bikePeople,otherPeople,PHV,V15,lambda,a,c,mu,rho,erl,Wq,W,Lservice,Llinger,Ltotal,stable,
+          density,occupantLoadMax,requiredEgressWidth,egressMargin,popServed,interval,hc5,
+          marginReception,marginDensity,marginCode,marginEgress,marginElevHC,marginElevInterval,marginElevator,checks};
+}
+
+/* ============================================================
+   TAB 2 — CALCULATION (thumb rule)
+============================================================ */
+function computeTab2(s){
+  const PHV=s.population*(s.peakHourPct/100);
+  const V15=PHV*(s.sub15Pct/100);
+  const lambda=V15/15;
+  const requiredArea=V15*s.densityTarget;
+  const areaMargin=((s.lobbyArea-requiredArea)/s.lobbyArea)*100;
+  const requiredLanes=Math.ceil(lambda/s.laneRate);
+  const laneCapacity=s.actualLanes*s.laneRate;
+  const laneMargin=((laneCapacity-lambda)/laneCapacity)*100;
+  const requiredLifts=Math.ceil(s.population/s.elevatorRatio);
+  const liftMargin=((s.actualLifts-requiredLifts)/s.actualLifts)*100;
+  return {PHV,V15,lambda,requiredArea,areaMargin,requiredLanes,laneCapacity,laneMargin,requiredLifts,liftMargin};
+}
+
+/* ============================================================
+   RENDER TAB 1
+============================================================ */
+function plainLanguageSummary(worst,r,s){
+  if(worst.margin>=15){
+    return `Every system — reception, floor space, code limits, exits, and lifts — has healthy headroom at this peak. Nothing here is close to its limit.`;
+  }
+  const urgent = worst.margin<0;
+  switch(worst.name){
+    case 'Lift Handling Capacity':
+      return `Your lifts can only move about ${fmt(r.hc5,1)}% of the population every 5 minutes, against a ${fmt(s.targetHC5,0)}% target. ${urgent?"People will visibly queue at the lift lobby at peak":"It is workable but tight"} — more lifts, bigger cars, or spreading out arrivals would help.`;
+    case 'Egress Width':
+      return `The exit doors do not have quite enough combined width for the number of people the code allows in this lobby. ${urgent?"This is a compliance gap, not just a comfort one":"It is close to the line"} — widen the exits or reduce the occupant load.`;
+    case 'Reception / Turnstiles':
+      return `Reception lanes are running ${urgent?'over':'close to'} capacity at peak. ${urgent?'Expect a queue that keeps growing':'Expect a short, manageable queue'} — a few more lanes would give real breathing room.`;
+    case 'Lobby Density (LOS)':
+      return `At peak, the crowd will feel noticeably tighter than your comfort target — people closer together than intended, though ${urgent?'approaching an uncomfortable crush':'not dangerously so'}.`;
+    case 'Code Occupant Load':
+      return `At peak, more people are modeled in the lobby than the fire code's legal maximum for this floor area — this needs resolving before occupancy.`;
+    default: return '';
+  }
+}
+
+/* ============================================================
+   ANALYST INSIGHTS — generated live from current inputs
+============================================================ */
+function insightIcon(sev){
+  const colors={red:'#b23a2e',amber:'#c2660c',green:'#1e7a46',info:'#2b4c8c'};
+  const c=colors[sev]||colors.info;
+  if(sev==='red') return `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="${c}" opacity="0.15"/><circle cx="12" cy="12" r="10" fill="none" stroke="${c}" stroke-width="1.6"/><line x1="12" y1="7" x2="12" y2="13" stroke="${c}" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.5" r="1.2" fill="${c}"/></svg>`;
+  if(sev==='amber') return `<svg viewBox="0 0 24 24"><path d="M12 3 L22 20 L2 20 Z" fill="${c}" opacity="0.15" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><line x1="12" y1="9.5" x2="12" y2="15" stroke="${c}" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.1" fill="${c}"/></svg>`;
+  if(sev==='green') return `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="${c}" opacity="0.15"/><circle cx="12" cy="12" r="10" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M7.5 12.5 L10.5 15.5 L16.5 8.5" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="${c}" opacity="0.15"/><circle cx="12" cy="12" r="10" fill="none" stroke="${c}" stroke-width="1.6"/><circle cx="12" cy="7.8" r="1.1" fill="${c}"/><line x1="12" y1="11" x2="12" y2="17" stroke="${c}" stroke-width="2" stroke-linecap="round"/></svg>`;
+}
+function renderInsights(insights){
+  return `<div class="card"><div class="insightsHead"><h4 style="margin:0">Insights</h4><span class="byline">Auto-generated from current inputs</span></div>
+    ${insights.map(i=>`<div class="insightCard ${i.sev}"><div class="icon">${insightIcon(i.sev)}</div><div class="body"><b>${i.title}</b><p>${i.text}</p></div></div>`).join('')}
+  </div>`;
+}
+
+function generateInsightsTab1(r,s,dp,ov){
+  const insights=[];
+  const worst=r.checks[0], second=r.checks[1];
+
+  insights.push({sev:marginBand(worst.margin), title:'Governing System — '+worst.name,
+    text:plainLanguageSummary(worst,r,s)});
+
+  const popPerLift=s.population/s.lifts;
+  let liftBand;
+  if(popPerLift<=130) liftBand='within Grade-A / prestige office range (1 per 100\u2013130)';
+  else if(popPerLift<=200) liftBand='within standard commercial office range (1 per 150\u2013200)';
+  else if(popPerLift<=300) liftBand='within lower-grade / cost-driven range (1 per 200\u2013300)';
+  else liftBand='below even lower-grade benchmarks (worse than 1 per 300)';
+  insights.push({sev: popPerLift>300?'red':(popPerLift>200?'amber':'green'), title:'Vertical Transport Loading',
+    text:`At ${fmt(s.lifts)} lifts for ${fmt(s.population)} people, this building runs roughly 1 lift per ${fmt(popPerLift,0)} people \u2014 ${liftBand}. ${r.marginElevHC<0? 'The 5-minute handling capacity check confirms this is undersized: only '+fmt(r.hc5,1)+'% of the population can be moved in any 5-minute window, against a '+fmt(s.targetHC5,0)+'% target.' : 'The 5-minute handling capacity check clears the target set for this building.'}`});
+
+  insights.push({sev:marginBand(r.marginReception), title:'Reception Throughput',
+    text: r.stable
+      ? `At ${fmt(r.rho*100,0)}% utilization, the average wait is only ${fmt(r.Wq*60,1)} seconds \u2014 parallel lanes absorb burstiness well even when busy. ${r.rho>0.85? 'That said, utilization above 85% leaves little slack for an above-average burst \u2014 a delayed shuttle unloading all at once will queue quickly.':'There is comfortable headroom at this lane count.'}`
+      : `Arrivals (${fmt(r.lambda,1)} ppl/min) exceed total lane capacity (${fmt(r.c*r.mu,1)} ppl/min) \u2014 the queue has no steady state and grows for as long as the peak lasts. This is the most urgent fix in the model.`});
+
+  if(r.stable){
+    let losRead;
+    if(r.density>=13) losRead='LOS A \u2014 free circulation, effectively uncrowded';
+    else if(r.density>=10) losRead='LOS B \u2014 adequate space, occasional minor conflicts';
+    else if(r.density>=7) losRead='LOS C \u2014 comfortable standing, some restriction to flow';
+    else if(r.density>=3) losRead='LOS D \u2014 limited flow, personal space compromised';
+    else losRead='LOS E/F \u2014 crowded, uncomfortably tight';
+    insights.push({sev: r.density>=7?'green':(r.density>=3?'amber':'red'), title:'Crowd Density at Peak',
+      text:`Roughly ${fmt(r.Ltotal,0)} people occupy the lobby at any instant during peak \u2014 ${fmt(r.density,1)} sf/person, reading as ${losRead}. Floor area is rarely the binding constraint in practice, and that holds here${worst.name==='Lobby Density (LOS)'?', though in this configuration it is the tightest system.':'.'}`});
+  }
+
+  insights.push({sev: ov.significant?'amber':'green', title:'Daily Traffic Pattern',
+    text: ov.significant
+      ? `${dp.multiShift?`Across the ${dp.shiftCurves.length} shifts combined, arrival`:'Arrival'} and departure overlap around ${formatClock(ov.windowStart)}\u2013${formatClock(ov.windowEnd)}, with roughly ${fmt(ov.maxOverlap,1)} ppl/min moving in each direction at once. This bidirectional pattern is harder on a lobby than either flow alone \u2014 physically separating entry and exit paths during this window would help.`
+      : dp.multiShift
+        ? `Across the ${dp.shiftCurves.length} shifts combined (${dp.shiftCurves.map(sc=>sc.label).join(', ')}), arrival and departure peaks stay well separated \u2014 no bidirectional crush at the modeled shift timings.`
+        : `Arrival (${formatClock(dp.start)}) and departure (${formatClock(dp.end)}) peaks are well separated \u2014 the lobby runs two independent one-way rushes rather than a continuous bidirectional load.`});
+
+  insights.push({sev:'info', title:'Where to Focus Next',
+    text: worst.margin<0
+      ? `${worst.name} is the system to fix first \u2014 it is already failing at the modeled peak.${second? ' Once resolved, '+second.name+' becomes the next tightest system at '+(second.margin>=0?'+':'')+fmt(second.margin,1)+'% margin.':''}`
+      : `No system is currently failing. ${worst.name} has the least headroom at ${worst.margin>=0?'+':''}${fmt(worst.margin,1)}% \u2014 worth monitoring if headcount or shift patterns grow.`});
+
+  return insights;
+}
+
+function generateInsightsTab2(items,s){
+  const insights=[];
+  const worst=[...items].sort((a,b)=>a.margin-b.margin)[0];
+  insights.push({sev:marginBand(worst.margin), title:'Thumb-Rule Governing Item \u2014 '+worst.name,
+    text:`Required ${fmt(worst.required)} ${worst.unit} vs. actual ${fmt(worst.actual)} ${worst.unit} \u2014 a ${worst.margin>=0?'+':''}${fmt(worst.margin,1)}% margin. ${worst.margin<0? 'This is a shortfall under even the more conservative thumb-rule method \u2014 worth treating as a priority check in Tab 01.':'This clears the conservative thumb-rule bar comfortably.'}`});
+
+  insights.push({sev:'info', title:'How This Compares to the Full Model',
+    text:`Thumb-rule area requirements are typically higher than the queueing model in Tab 01, since this method assumes the entire 15-minute arrival volume is present in the lobby simultaneously. Treat this as a conservative upper bound, not a like-for-like comparison.`});
+
+  const liftRatio=s.population/s.actualLifts;
+  let band = liftRatio<=130?'Grade-A range':(liftRatio<=200?'standard commercial range':(liftRatio<=300?'lower-grade range':'below typical benchmarks entirely'));
+  insights.push({sev: liftRatio>250?'red':(liftRatio>180?'amber':'green'), title:'Elevator Loading (Rule of Thumb)',
+    text:`${fmt(s.actualLifts)} lifts for ${fmt(s.population)} people works out to 1 per ${fmt(liftRatio,0)} \u2014 ${band}.`});
+
+  return insights;
+}
+
+function renderTab1(){
+  const s=T1_STATE;
+  const r=computeTab1(s);
+  const dayProfile=buildDayProfile(s);
+  const ov=analyzeOverlap(dayProfile.bins);
+  const root=document.getElementById('t1results');
+
+  const worst=r.checks[0];
+  const band=marginBand(worst.margin);
+
+  let html='';
+  html+=`<div class="banner ${band}">
+    <div><div class="tag">Governing Constraint</div><h3>${worst.name}</h3><div class="note">${worst.detail}</div>
+      <p style="margin:8px 0 0;font-size:13px;color:var(--ink-2);max-width:640px;line-height:1.5"><b>In plain terms:</b> ${plainLanguageSummary(worst,r,s)}</p></div>
+    <div class="marginval"><span class="tag">Margin</span><b>${worst.margin>=0?'+':''}${fmt(worst.margin,1)}%</b><span class="badge ${band}">${marginLabel(worst.margin)}</span></div>
+  </div>`;
+
+  const peakArrBin = dayProfile.bins.reduce((best,b)=>b.arrival>best.arrival?b:best, dayProfile.bins[0]);
+  const peakDepBin = dayProfile.bins.reduce((best,b)=>b.departure>best.departure?b:best, dayProfile.bins[0]);
+
+  html+=`<div class="kpiGrid">
+    <div class="kpi"><div class="l">Arrival Peak</div><div class="v">${formatClock(peakArrBin.t)}</div></div>
+    <div class="kpi"><div class="l">Departure Peak</div><div class="v">${formatClock(peakDepBin.t)}</div></div>
+    <div class="kpi"><div class="l">Peak Arrival Rate (λ)</div><div class="v">${fmt(r.lambda,1)} <span>ppl/min</span></div></div>
+    <div class="kpi"><div class="l">Concurrent in Lobby (L)</div><div class="v">${r.stable?fmt(r.Ltotal):'∞'} <span>people</span></div></div>
+    <div class="kpi"><div class="l">Utilization (ρ)</div><div class="v">${fmt(r.rho*100,0)}<span>%</span></div>
+      <div class="m ${marginBand(r.marginReception)}">${r.marginReception>=0?'+':''}${fmt(r.marginReception,0)}% margin</div></div>
+  </div>`;
+
+  html+=renderInsights(generateInsightsTab1(r,s,dayProfile,ov));
+
+  const overlapHtml = ov.significant
+    ? `<div class="callout amber"><b>Common peak: ${formatClock(ov.windowStart)}–${formatClock(ov.windowEnd)}.</b> Arrival and departure traffic overlap here — people coming in and people leaving cross paths in the same lobby at the same time. At the worst moment, roughly ${fmt(ov.maxOverlap,1)} ppl/min are moving in <i>each</i> direction simultaneously. This is the bidirectional-crush pattern — worth separating entry and exit paths physically during this window.</div>`
+    : `<div class="callout green"><b>No significant overlap.</b> Arrival (peak ${formatClock(dayProfile.start)}) and departure (peak ${formatClock(dayProfile.end)}) are well separated — the lobby sees two distinct one-way rush periods with a quiet stretch in between.</div>`;
+
+  html+=`<div class="twoCol">
+    <div class="card"><h4>Daily Traffic Profile — arrival vs. departure</h4>
+      ${dayProfile.multiShift ? `<div class="note" style="margin-bottom:8px">Combining ${dayProfile.shiftCurves.length} shifts: ${dayProfile.shiftCurves.map(sc=>sc.label+' ('+fmt(sc.popShare,0)+' ppl)').join(', ')}</div>` : ''}
+      <div style="display:flex;gap:16px;margin-bottom:6px;font-family:var(--mono);font-size:10.5px;color:var(--ink-soft)">
+        <span><span style="display:inline-block;width:10px;height:10px;background:#2b4c8c;margin-right:5px;vertical-align:middle;border-radius:2px"></span>Arrival${dayProfile.multiShift?' (combined)':''}</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:#c2660c;margin-right:5px;vertical-align:middle;border-radius:2px"></span>Departure${dayProfile.multiShift?' (combined)':''}</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:#7a2f8c;margin-right:5px;vertical-align:middle;border-radius:2px"></span>Overlap — both at once</span>
+      </div>
+      <div class="chartWrap"><svg id="arrivalSvg"></svg></div>
+      ${overlapHtml}
+      <p class="note" style="margin-top:8px">People arriving each day: ${fmt(dayProfile.PHV)} across ${dayProfile.multiShift? 'all shifts\u2019 peak hours':'the peak hour'}. Curve shape is a calibrated illustration, not raw badge data — the departure curve is drawn sharper than arrival because exits typically concentrate harder than entries.</p></div>
+    <div class="card"><h4>Margin of Safety — all five checks</h4><div id="marginChartDiv" style="padding-top:6px"></div></div>
+  </div>`;
+
+  html+=`<div class="twoCol">
+    <div class="card">
+      <h4>Reception Queue — M/M/c (Erlang C)</h4>
+      <table class="calcTable">
+        <tr><td>Offered load (a = λ/μ)</td><td class="num">${fmt(r.a,2)} Erlangs</td></tr>
+        <tr><td>Lanes (c)</td><td class="num">${fmt(r.c)}</td></tr>
+        <tr><td>Utilization (ρ = a/c)</td><td class="num">${fmt(r.rho*100,1)}%</td></tr>
+        <tr><td>P(wait) — Erlang C</td><td class="num">${r.stable?fmt(r.erl.Pwait*100,1)+'%':'—'}</td></tr>
+        <tr><td>Avg. wait in queue (Wq)</td><td class="num">${r.stable?fmt(r.Wq*60,1)+' sec':'unstable'}</td></tr>
+        <tr><td>Avg. time in system (W)</td><td class="num">${r.stable?fmt(r.W*60,1)+' sec':'unstable'}</td></tr>
+        <tr><td>At reception (L = λW)</td><td class="num">${r.stable?fmt(r.Lservice,1)+' ppl':'—'}</td></tr>
+        <tr><td>Post-clearance linger</td><td class="num">${fmt(r.Llinger,1)} ppl</td></tr>
+        <tr class="hl"><td>Total concurrent in lobby</td><td class="num">${r.stable?fmt(r.Ltotal,0)+' ppl':'∞ — unstable'}</td></tr>
+      </table>
+      ${!r.stable?'<div class="callout" style="background:var(--red-tint);border-color:var(--red)">Arrivals exceed total lane capacity — queue grows without bound. Increase lanes or service rate.</div>':''}
+    </div>
+    <div class="card">
+      <h4>Lobby at Peak — density illustration</h4>
+      <div class="densityIllus">
+        <div class="box" style="flex:1"><div id="densityDots"></div><div class="dotbox-cap">actual: ${r.stable?fmt(r.density,1):'—'} sf/person</div></div>
+        <div class="box" style="flex:1"><div id="densityDotsTarget"></div><div class="dotbox-cap">LOS target: ${fmt(s.losTarget,1)} sf/person</div></div>
+      </div>
+      <table class="calcTable" style="margin-top:10px">
+        <tr><td>Lobby area</td><td class="num">${fmt(s.lobbyArea)} sf</td></tr>
+        <tr><td>Code Occupant Load Factor</td><td class="num">${fmt(s.codeOLF,1)} sf/person</td></tr>
+        <tr class="hl"><td>Code Max Occupant Load</td><td class="num">${fmt(r.occupantLoadMax)} ppl</td></tr>
+      </table>
+    </div>
+  </div>`;
+
+  html+=`<div class="card">
+    <h4>Egress &amp; Vertical Transport</h4>
+    <div class="gaugeRow">
+      <div class="gaugeCard"><div class="gtitle">Reception Utilization ρ</div><svg id="gRho"></svg></div>
+      <div class="gaugeCard"><div class="gtitle">Lift Interval</div><svg id="gInterval"></svg></div>
+      <div class="gaugeCard"><div class="gtitle">Lift HC5%</div><svg id="gHC"></svg></div>
+    </div>
+    <table class="calcTable" style="margin-top:14px">
+      <tr><th>Check</th><th class="num">Required</th><th class="num">Available / Actual</th><th class="num">Margin</th></tr>
+      <tr><td>Egress width</td><td class="num">${fmt(r.requiredEgressWidth)} in</td><td class="num">${fmt(s.availableEgressWidth)} in</td><td class="num"><span class="badge ${marginBand(r.marginEgress)}">${r.marginEgress>=0?'+':''}${fmt(r.marginEgress,1)}%</span></td></tr>
+      <tr><td>Lift 5-min handling capacity</td><td class="num">${fmt(s.targetHC5,1)}%</td><td class="num">${fmt(r.hc5,2)}%</td><td class="num"><span class="badge ${marginBand(r.marginElevHC)}">${r.marginElevHC>=0?'+':''}${fmt(r.marginElevHC,1)}%</span></td></tr>
+      <tr><td>Lift interval (target ≤30s)</td><td class="num">30 s</td><td class="num">${fmt(r.interval,1)} s</td><td class="num"><span class="badge ${marginBand(r.marginElevInterval)}">${r.marginElevInterval>=0?'+':''}${fmt(r.marginElevInterval,1)}%</span></td></tr>
+    </table>
+  </div>`;
+
+  html+=`<div class="card">
+    <h4>Arrival Mode Split — descriptive</h4>
+    <table class="calcTable">
+      <tr><th>Mode</th><th class="num">People</th><th class="num">% of Headcount</th></tr>
+      <tr><td>Car (basement parking)</td><td class="num">${fmt(r.carPeople)}</td><td class="num">${fmt(r.carPeople/s.population*100,1)}%</td></tr>
+      <tr><td>Two-wheeler</td><td class="num">${fmt(r.bikePeople)}</td><td class="num">${fmt(r.bikePeople/s.population*100,1)}%</td></tr>
+      <tr><td>Walk-in / shuttle / public transport</td><td class="num">${fmt(r.otherPeople)}</td><td class="num">${fmt(r.otherPeople/s.population*100,1)}%</td></tr>
+    </table>
+    <p class="note" style="margin-top:6px">Descriptive daily split by declared parking supply — assumes reception is the single control point every arrival mode passes through. If basement parking has its own badge-in core bypassing the lobby, reduce Total Headcount accordingly or treat this as a separate stream.</p>
+  </div>`;
+
+  root.innerHTML=html;
+
+  // charts (self-contained SVG/DIV — no external library)
+  drawDualAreaChart(document.getElementById('arrivalSvg'),{bins:dayProfile.bins, width:620, height:250});
+
+  drawMarginChart(document.getElementById('marginChartDiv'), r.checks);
+
+  renderDotBox(document.getElementById('densityDots'),{sfPerPerson: r.stable? Math.max(r.density,0.5):0.5, boxSf:100, seed:3});
+  renderDotBox(document.getElementById('densityDotsTarget'),{sfPerPerson: s.losTarget, boxSf:100, seed:5});
+
+  drawGauge(document.getElementById('gRho'),{value:r.rho*100,max:130,decimals:0,unit:'%',
+    zones:[{to:0.85/1.3,color:'#1e7a46'},{to:1.0/1.3,color:'#c2660c'},{to:1.0,color:'#b23a2e'}],
+    sub:'ρ = a/c'});
+  drawGauge(document.getElementById('gInterval'),{value:r.interval,max:60,decimals:0,unit:'s',
+    zones:[{to:0.5,color:'#1e7a46'},{to:0.667,color:'#c2660c'},{to:1.0,color:'#b23a2e'}],
+    sub:'target ≤30s'});
+  const hcMax=Math.max(25,s.targetHC5*1.5,r.hc5*1.2);
+  drawGauge(document.getElementById('gHC'),{value:r.hc5,max:hcMax,decimals:1,unit:'%',
+    zones:[{to:(0.7*s.targetHC5)/hcMax,color:'#b23a2e'},{to:s.targetHC5/hcMax,color:'#c2660c'},{to:1.0,color:'#1e7a46'}],
+    sub:'target '+fmt(s.targetHC5,0)+'%'});
+}
+
+/* ============================================================
+   RENDER TAB 2
+============================================================ */
+function renderTab2(){
+  const s=T2_STATE;
+  const r=computeTab2(s);
+  const root=document.getElementById('t2results');
+
+  const items=[
+    {name:'Lobby Area', required:r.requiredArea, actual:s.lobbyArea, unit:'sf', margin:r.areaMargin},
+    {name:'Reception Lanes', required:r.requiredLanes, actual:s.actualLanes, unit:'lanes', margin:r.laneMargin},
+    {name:'Lifts', required:r.requiredLifts, actual:s.actualLifts, unit:'lifts', margin:r.liftMargin},
+  ];
+  const worst=[...items].sort((a,b)=>a.margin-b.margin)[0];
+  const band=marginBand(worst.margin);
+
+  let html='';
+  html+=`<div class="banner ${band}">
+    <div><div class="tag">Thumb-Rule Governing Item</div><h3>${worst.name}</h3><div class="note">Required ${fmt(worst.required)} ${worst.unit} vs actual ${fmt(worst.actual)} ${worst.unit}</div></div>
+    <div class="marginval"><span class="tag">Margin</span><b>${worst.margin>=0?'+':''}${fmt(worst.margin,1)}%</b><span class="badge ${band}">${marginLabel(worst.margin)}</span></div>
+  </div>`;
+
+  html+=`<div class="kpiGrid">
+    <div class="kpi"><div class="l">Peak Hour Volume</div><div class="v">${fmt(r.PHV)} <span>people</span></div></div>
+    <div class="kpi"><div class="l">Peak 15-min Volume</div><div class="v">${fmt(r.V15)} <span>people</span></div></div>
+    <div class="kpi"><div class="l">Peak Arrival Rate</div><div class="v">${fmt(r.lambda,1)} <span>ppl/min</span></div></div>
+  </div>`;
+
+  html+=renderInsights(generateInsightsTab2(items,s));
+
+  html+=`<div class="card"><h4>Quick Rule-of-Thumb Checks</h4>`;
+  items.forEach(it=>{
+    const pct=clamp((it.actual/Math.max(it.required,0.001))*100,0,160);
+    const markerPct=clamp((it.required/Math.max(it.required,it.actual)*100),0,100)* (it.actual>=it.required?  (it.required/Math.max(it.actual,0.001))*100 : 100);
+    const reqPos=clamp((it.required/Math.max(it.actual,it.required))*100,0,100);
+    html+=`<div class="thumbBar">
+      <div class="labels"><span>${it.name}</span><b>${it.margin>=0?'+':''}${fmt(it.margin,1)}% margin</b></div>
+      <div class="barTrack"><div class="barFill actual" style="width:${clamp((it.actual/Math.max(it.actual,it.required))*100,0,100)}%;background:${band==='red'&&it===worst?'#b23a2e':'#2b4c8c'}"></div>
+        <div class="barMarker" style="left:${clamp((it.required/Math.max(it.actual,it.required))*100,0,100)}%"></div></div>
+      <div class="foot"><span>0</span><span>required: ${fmt(it.required)} ${it.unit}  |  actual: ${fmt(it.actual)} ${it.unit}</span></div>
+    </div>`;
+  });
+  html+=`</div>`;
+
+  html+=`<div class="card">
+    <h4>Thumb-Rule Formulas Used</h4>
+    <table class="calcTable">
+      <tr><td>Peak Hour Volume</td><td class="num">${fmt(s.population)} × ${fmt(s.peakHourPct)}% = ${fmt(r.PHV)}</td></tr>
+      <tr><td>Peak 15-min Volume</td><td class="num">${fmt(r.PHV)} × ${fmt(s.sub15Pct)}% = ${fmt(r.V15)}</td></tr>
+      <tr><td>Required Area</td><td class="num">${fmt(r.V15)} × ${fmt(s.densityTarget)} sf/person = ${fmt(r.requiredArea)} sf</td></tr>
+      <tr><td>Required Lanes</td><td class="num">${fmt(r.lambda,1)} ÷ ${fmt(s.laneRate)} ppl/min = ${fmt(r.requiredLanes)}</td></tr>
+      <tr><td>Required Lifts</td><td class="num">${fmt(s.population)} ÷ ${fmt(s.elevatorRatio)} ppl/lift = ${fmt(r.requiredLifts)}</td></tr>
+    </table>
+  </div>`;
+
+  html+=`<div class="compareNote">
+    <b>Why this differs from Tab 01:</b> the thumb rule multiplies the entire 15-minute arrival volume (${fmt(r.V15)} people) directly by a target density — it assumes everyone who arrives in that window is simultaneously present. Tab 01's queueing model recognises that most of them clear the lobby within seconds, so its concurrent-occupancy figure is much lower. Treat Tab 02 as a fast, conservative sanity check; treat Tab 01 as the design basis.
+  </div>`;
+
+  root.innerHTML=html;
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+function makeLOSSelectExtra(){
+  const wrap=document.createElement('div');
+  wrap.className='panelGroup';
+  wrap.innerHTML=`<h4>Design Target</h4><div class="field"><label>LOS Target <span class="unit">Fruin</span></label>
+    <div class="fieldRow"><select id="losSelect">
+      ${LOS_LEVELS.map(l=>`<option value="${l.min}" ${l.min===T1_STATE.losTarget?'selected':''}>LOS ${l.code} — ≥${l.min} sf/person</option>`).join('')}
+    </select></div></div>`;
+  wrap.querySelector('#losSelect').addEventListener('change',e=>{ T1_STATE.losTarget=parseFloat(e.target.value); renderTab1(); });
+  return wrap;
+}
+
+function makeIndustrySelector(){
+  const wrap=document.createElement('div');
+  wrap.className='panelGroup';
+  wrap.innerHTML=`<h4>Scenario Presets</h4>
+    <div class="field"><label>Industry Type</label><div class="fieldRow"><select id="industrySelect">
+      ${Object.entries(INDUSTRY_PRESETS).map(([k,v])=>`<option value="${k}" ${k===T1_STATE.industryPreset?'selected':''}>${v.label}</option>`).join('')}
+    </select></div></div>
+    <div class="note" style="margin-top:2px">Picking a preset overwrites the fields it drives below (service rate, linger time, occupancy factors, code OLF) — every field stays individually editable after.</div>`;
+  wrap.querySelector('#industrySelect').addEventListener('change',e=>{
+    const p=INDUSTRY_PRESETS[e.target.value];
+    T1_STATE.industryPreset=e.target.value;
+    T1_STATE.serviceRate=p.serviceRate; T1_STATE.lingerTime=p.lingerTime;
+    T1_STATE.carOcc=p.carOcc; T1_STATE.bikeOcc=p.bikeOcc; T1_STATE.codeOLF=p.codeOLF;
+    refreshTab1Panel(); updateTitleMeta();
+  });
+  return wrap;
+}
+
+function applyShiftPresetAsSingle(state, key){
+  const p=SHIFT_PRESETS[key];
+  state.shiftPreset=key;
+  state.peakHourPct=p.peakHourPct; state.phf=p.phf; state.phfMode='direct';
+  state.arrivalPeakTime=p.arrivalPeakTime; state.hoursToDeparturePeak=p.hoursToDeparturePeak;
+}
+
+function makeShiftMixGroup(){
+  const wrap=document.createElement('div');
+  wrap.className='panelGroup';
+  const mix=T1_STATE.shiftMix;
+  const multi=mix.length>1;
+
+  const h=document.createElement('h4'); h.textContent='Shift Mix'; wrap.appendChild(h);
+
+  mix.forEach((m,i)=>{
+    const row=document.createElement('div'); row.className='field';
+    row.innerHTML=`<label>${multi?'Shift '+(i+1):'Shift Type'}${multi?` <span class="unit">${fmt(m.pct,0)}% of headcount</span>`:''}</label>`;
+    const fr=document.createElement('div'); fr.className='fieldRow';
+    const sel=document.createElement('select');
+    sel.innerHTML=Object.entries(SHIFT_PRESETS).map(([k,v])=>`<option value="${k}" ${k===m.shiftKey?'selected':''}>${v.label}</option>`).join('');
+    sel.addEventListener('change',()=>{
+      T1_STATE.shiftMix[i].shiftKey=sel.value;
+      if(T1_STATE.shiftMix.length===1) applyShiftPresetAsSingle(T1_STATE, sel.value);
+      refreshTab1Panel(); updateTitleMeta();
+    });
+    fr.appendChild(sel);
+    if(multi){
+      const pctInput=document.createElement('input'); pctInput.type='number'; pctInput.min=0; pctInput.max=100; pctInput.step=5; pctInput.value=m.pct; pctInput.style.width='58px';
+      pctInput.addEventListener('input',()=>{
+        let v=parseFloat(pctInput.value); if(isNaN(v)) v=0;
+        T1_STATE.shiftMix[i].pct=clamp(v,0,100);
+        renderTab1();
+        if(sumNoteEl) sumNoteEl.innerHTML=sumNoteHTML();
+      });
+      pctInput.addEventListener('change',()=>{ refreshTab1Panel(); updateTitleMeta(); });
+      fr.appendChild(pctInput);
+      const rmBtn=document.createElement('button'); rmBtn.type='button'; rmBtn.textContent='×'; rmBtn.title='Remove this shift';
+      rmBtn.style.cssText='flex:0 0 auto;width:28px;background:var(--red-tint);color:var(--red);border:1px solid var(--red);border-radius:2px;cursor:pointer;font-size:14px;';
+      rmBtn.addEventListener('click',()=>{
+        T1_STATE.shiftMix.splice(i,1);
+        if(T1_STATE.shiftMix.length===1){
+          applyShiftPresetAsSingle(T1_STATE, T1_STATE.shiftMix[0].shiftKey);
+          T1_STATE.shiftMix[0].pct=100;
+        }
+        refreshTab1Panel(); updateTitleMeta();
+      });
+      fr.appendChild(rmBtn);
+    }
+    row.appendChild(fr);
+    wrap.appendChild(row);
+  });
+
+  const sumNoteHTML=()=>{
+    if(!multi) return '';
+    const total=T1_STATE.shiftMix.reduce((s,m)=>s+m.pct,0);
+    const warn=Math.abs(total-100)>0.5;
+    return warn
+      ? `<span style="color:var(--amber)">Shares sum to ${fmt(total,0)}% — should total 100% (auto-normalized meanwhile).</span>`
+      : `Shares sum to 100%.`;
+  };
+  let sumNoteEl=null;
+  if(multi){
+    sumNoteEl=document.createElement('div'); sumNoteEl.className='note'; sumNoteEl.style.margin='2px 0 8px';
+    sumNoteEl.innerHTML=sumNoteHTML();
+    wrap.appendChild(sumNoteEl);
+  }
+
+  if(mix.length<4){
+    const addBtn=document.createElement('button'); addBtn.type='button'; addBtn.className='addShiftBtn';
+    addBtn.style.cssText='width:100%;padding:9px;background:var(--blueprint);color:#fff;border:none;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;margin-top:4px;';
+    addBtn.textContent='+ Add Another Shift';
+    addBtn.addEventListener('click',()=>{
+      const used=mix.map(m=>m.shiftKey);
+      const nextKey=Object.keys(SHIFT_PRESETS).find(k=>!used.includes(k)) || Object.keys(SHIFT_PRESETS)[0];
+      T1_STATE.shiftMix.push({shiftKey:nextKey, pct: mix.length===1?30:20});
+      refreshTab1Panel(); updateTitleMeta();
+    });
+    wrap.appendChild(addBtn);
+  }
+
+  const note=document.createElement('div'); note.className='note'; note.style.marginTop='8px';
+  note.textContent = multi
+    ? 'Multiple shifts combine on the Daily Traffic Profile chart below — each shift uses its own preset timing & PHF. Daily Timing and PHF Mode controls only apply when a single shift is configured.'
+    : 'Add another shift to model a multi-shift campus — arrival and departure curves combine automatically, and overlap between shifts is flagged as a common peak.';
+  wrap.appendChild(note);
+
+  return wrap;
+}
+
+function makePHFGroup(){
+  const wrap=document.createElement('div');
+  wrap.className='panelGroup';
+  const multiActive = T1_STATE.shiftMix && T1_STATE.shiftMix.length>1;
+  wrap.innerHTML=`<h4>Peak Hour Factor (PHF)</h4>
+    ${multiActive?'<div class="note" style="margin:0 0 8px"><span style="color:var(--amber)">Inactive — each shift in the mix uses its own preset PHF.</span></div>':''}
+    <div class="field"><label>How do you want to set it?</label><div class="fieldRow"><select id="phfModeSelect">
+      <option value="direct" ${T1_STATE.phfMode==='direct'?'selected':''}>Direct entry (typed or from preset)</option>
+      <option value="derived" ${T1_STATE.phfMode==='derived'?'selected':''}>Calculate from arrival split</option>
+    </select></div></div>`;
+
+  if(T1_STATE.phfMode==='direct'){
+    const f=document.createElement('div'); f.className='field';
+    f.innerHTML=`<label>Peak Hour Factor <span class="unit"></span></label>`;
+    const row=document.createElement('div'); row.className='fieldRow';
+    const range=document.createElement('input'); range.type='range'; range.min=0.5; range.max=1; range.step=0.01; range.value=T1_STATE.phf;
+    const num=document.createElement('input'); num.type='number'; num.min=0.5; num.max=1; num.step=0.01; num.value=T1_STATE.phf.toFixed(2);
+    range.addEventListener('input',()=>{ T1_STATE.phf=parseFloat(range.value); num.value=T1_STATE.phf.toFixed(2); renderTab1(); });
+    num.addEventListener('input',()=>{ let v=parseFloat(num.value); if(isNaN(v))return; v=clamp(v,0.5,1); T1_STATE.phf=v; range.value=v; renderTab1(); });
+    row.appendChild(range); row.appendChild(num); f.appendChild(row);
+    const cap=document.createElement('div'); cap.className='note'; cap.style.marginTop='2px';
+    cap.textContent='Typed directly, or set by the Shift preset above. Typical range: 0.55 (bursty) to 0.90 (even).';
+    f.appendChild(cap);
+    wrap.appendChild(f);
+  } else {
+    const note=document.createElement('div'); note.className='note'; note.style.margin='4px 0 10px';
+    note.textContent='Split the busiest hour into four 15-minute quarters — how much of that hour\u2019s arrivals fall in each. PHF is calculated from this, not guessed.';
+    wrap.appendChild(note);
+
+    const readout=document.createElement('div'); readout.id='phfReadout'; readout.className='callout';
+
+    const updateReadout=()=>{
+      const sum=T1_STATE.q1+T1_STATE.q2+T1_STATE.q3+T1_STATE.q4;
+      const eff=getEffectivePHF(T1_STATE);
+      const maxQ=Math.max(T1_STATE.q1,T1_STATE.q2,T1_STATE.q3,T1_STATE.q4);
+      const warn=Math.abs(sum-100)>0.5;
+      readout.className='callout'+(warn?' amber':' green');
+      readout.innerHTML=`<b>Calculated PHF = ${fmt(eff,2)}</b><br><span class="note">Quarters sum to ${fmt(sum,0)}%${warn?' — should total 100% (auto-normalized meanwhile)':''}. Busiest quarter: ${fmt(maxQ,0)}%.<br>PHF = 1 ÷ (4 × busiest-quarter fraction)</span>`;
+    };
+
+    ['q1','q2','q3','q4'].forEach((k,i)=>{
+      const f=document.createElement('div'); f.className='field';
+      f.innerHTML=`<label>Quarter ${i+1} (min ${i*15}–${(i+1)*15}) <span class="unit">% of hour</span></label>`;
+      const row=document.createElement('div'); row.className='fieldRow';
+      const range=document.createElement('input'); range.type='range'; range.min=0; range.max=100; range.step=1; range.value=T1_STATE[k];
+      const num=document.createElement('input'); num.type='number'; num.min=0; num.max=100; num.step=1; num.value=T1_STATE[k];
+      const sync=()=>{ updateReadout(); renderTab1(); };
+      range.addEventListener('input',()=>{ T1_STATE[k]=parseFloat(range.value); num.value=T1_STATE[k]; sync(); });
+      num.addEventListener('input',()=>{ let v=parseFloat(num.value); if(isNaN(v))return; v=clamp(v,0,100); T1_STATE[k]=v; range.value=v; sync(); });
+      row.appendChild(range); row.appendChild(num); f.appendChild(row);
+      wrap.appendChild(f);
+    });
+    wrap.appendChild(readout);
+    updateReadout();
+  }
+
+  wrap.querySelector('#phfModeSelect').addEventListener('change',e=>{
+    T1_STATE.phfMode=e.target.value;
+    refreshTab1Panel();
+  });
+  return wrap;
+}
+
+function makeTopBlocks(){
+  const frag=document.createDocumentFragment();
+  frag.appendChild(makeIndustrySelector());
+  frag.appendChild(makeShiftMixGroup());
+  frag.appendChild(makePHFGroup());
+  return frag;
+}
+
+function makeThumbShiftSelector(){
+  const wrap=document.createElement('div');
+  wrap.className='panelGroup';
+  wrap.innerHTML=`<h4>Scenario Preset</h4>
+    <div class="field"><label>Shift Type</label><div class="fieldRow"><select id="thumbShiftSelect">
+      ${Object.entries(SHIFT_PRESETS).map(([k,v])=>`<option value="${k}" ${k===T2_STATE.shiftPreset?'selected':''}>${v.label}</option>`).join('')}
+    </select></div></div>
+    <div class="note" style="margin-top:2px">Sets the thumb-rule % Peak Hour and % Busiest 15-min for this shift pattern.</div>`;
+  wrap.querySelector('#thumbShiftSelect').addEventListener('change',e=>{
+    const p=THUMB_SHIFT_PRESETS[e.target.value];
+    T2_STATE.shiftPreset=e.target.value;
+    T2_STATE.peakHourPct=p.peakHourPct; T2_STATE.sub15Pct=p.sub15Pct;
+    refreshTab2Panel();
+  });
+  return wrap;
+}
+
+function updateTitleMeta(){
+  const iEl=document.getElementById('metaIndustry'), sEl=document.getElementById('metaShift');
+  if(iEl) iEl.textContent = (INDUSTRY_PRESETS[T1_STATE.industryPreset]||{}).short || '—';
+  if(sEl){
+    const mix=T1_STATE.shiftMix||[];
+    if(mix.length<=1){
+      sEl.textContent = (SHIFT_PRESETS[T1_STATE.shiftPreset]||{}).short || '—';
+    } else {
+      const first=(SHIFT_PRESETS[mix[0].shiftKey]||{}).short || '—';
+      sEl.textContent = `${first} + ${mix.length-1} more`;
+    }
+  }
+}
+
+function refreshTab1Panel(){
+  const panel=document.getElementById('t1panel');
+  buildPanel(panel,T1_GROUPS,T1_STATE,()=>renderTab1(),makeLOSSelectExtra,makeTopBlocks);
+  renderTab1();
+}
+function refreshTab2Panel(){
+  const panel=document.getElementById('t2panel');
+  buildPanel(panel,T2_GROUPS,T2_STATE,()=>renderTab2(),null,makeThumbShiftSelector);
+  renderTab2();
+}
+
+function initTab1(){
+  refreshTab1Panel();
+  updateTitleMeta();
+}
+function initTab2(){
+  refreshTab2Panel();
+}
+
+document.querySelectorAll('.tabbtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tabbtn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+buildDocIllustrations();
+initTab1();
+initTab2();
+</script>
+</body>
+</html>
