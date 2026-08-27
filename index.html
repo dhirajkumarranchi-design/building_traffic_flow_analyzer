@@ -85,8 +85,12 @@ p.lead{color:var(--ink-soft);font-size:14px;line-height:1.6;max-width:900px;}
 .docSection:last-child{border-bottom:none;}
 .losRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
 .losCard{background:var(--paper-2);border:1px solid var(--line);width:150px;padding:10px;text-align:center;}
-.dotbox{position:relative;width:100%;height:100px;background:var(--paper-3);border:1px solid var(--line);margin-bottom:6px;overflow:hidden;}
-.dot{position:absolute;width:7px;height:7px;background:var(--blueprint);border-radius:50%;transform:translate(-50%,-50%);opacity:.85;}
+.dotbox{position:relative;width:100%;height:100px;background:
+  linear-gradient(var(--paper-3),var(--paper-3)),
+  repeating-linear-gradient(0deg, rgba(43,76,140,.06) 0px, rgba(43,76,140,.06) 1px, transparent 1px, transparent 20px),
+  repeating-linear-gradient(90deg, rgba(43,76,140,.06) 0px, rgba(43,76,140,.06) 1px, transparent 1px, transparent 20px);
+  border:1px solid var(--line);margin-bottom:6px;overflow:hidden;}
+.dot{position:absolute;width:8px;height:8px;background:radial-gradient(circle at 32% 30%, #5b7fc4, var(--blueprint) 60%, var(--blueprint-deep) 100%);border-radius:50%;transform:translate(-50%,-50%);opacity:.9;box-shadow:0 1px 2px rgba(13,20,32,.35);}
 .losCard .code{font-family:var(--mono);font-weight:800;font-size:16px;color:var(--blueprint-deep);}
 .losCard .sfp{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin:2px 0 4px;}
 .losCard .desc{font-size:10.5px;color:var(--ink-soft);line-height:1.35;}
@@ -426,8 +430,16 @@ table.rptTable tr.rptHl td{background:var(--blueprint-tint);font-weight:700;}
 
         <div class="docSection">
           <h2 class="sectionTitle">12 — Exporting a Report</h2>
-          <p class="lead">Both tabs have an export toolbar at the top of the results: a project/site name field, <b>Export PDF</b>, and <b>Export Word (.doc)</b>. Both produce the same multi-page report — Executive Summary and Insights first, then (Tab 01 only) the Day 0/1/2 Scenario Comparison, followed by Key Inputs, Detailed Results for every check and lift bank, the Daily Traffic Pattern, and a Methodology Notes page — with real page breaks between sections.</p>
-          <p class="lead">PDF export uses the browser's native print-to-PDF via a dedicated print stylesheet — no external library, so it works the same way "Print" always does in your browser. Word export builds a Word-compatible HTML document with A4 page setup, downloaded as a <code>.doc</code> file that opens directly in Word, Google Docs, or LibreOffice.</p>
+          <p class="lead">Both tabs have an export toolbar at the top of the results: <b>Project / Site name</b>, <b>Prepared for</b>, <b>Prepared by</b>, and three buttons — <b>Export Full Report (PDF)</b>, <b>Export Full Report (.doc)</b>, and <b>Export 1-Page Summary (PDF)</b>.</p>
+          <p class="lead">The full report is a proper letterhead document: a cover page (title, project, prepared for/by, date), an Executive Summary with large headline stat cards, the Insights panel, the Day 0/1/2 Scenario Comparison, Key Inputs, a full Detailed Analysis section for <b>every one of Day 0, Day 1, and Day 2</b> — not just whichever scenario is currently selected on screen — each with its own population/λ/margin stats, results table, Daily Traffic Profile chart, and Margin-of-Safety chart, followed by an Assumptions &amp; Data Provenance table (flagging which inputs are your own data versus still-guideline defaults), Methodology Notes, and a Sign-off block with Prepared/Reviewed/Approved-by lines. The <b>1-Page Summary</b> is a condensed alternative — headline stats, governing constraint, one chart, sign-off — sized to fit on a single page for sending to leadership.</p>
+          <p class="lead">PDF export uses the browser's native print-to-PDF via a dedicated print stylesheet, with the Daily Traffic Profile and Margin-of-Safety charts embedded as real images. Word export builds a Word-compatible HTML document with A4 page setup, downloaded as a <code>.doc</code> file that opens directly in Word, Google Docs, or LibreOffice — it uses the same content and page breaks but stays tables-and-text only (no embedded chart images), since inline SVG support in Word's HTML import is unreliable enough that a clean table beats a chart that might not render.</p>
+        </div>
+
+        <div class="docSection">
+          <h2 class="sectionTitle">13 — Saving and Loading a Session</h2>
+          <p class="lead">A session bar sits just under the title block, visible on every tab: <b>Save Session</b>, <b>Load Session</b>, and a status line. This is separate from exporting a report — a session file captures every input on both tabs so you can pick up exactly where you left off, hand a scenario to a colleague, or keep a library of past projects.</p>
+          <p class="lead"><b>Save Session</b> downloads a <code>.json</code> file containing every field on Tab 01 and Tab 02, timestamped and versioned. It uses a standard browser download rather than a native "save as" dialog — the File System Access API that offers the latter is unreliable when this file is opened directly from disk (<code>file://</code>), which is how this tool is normally used, so enable "Ask where to save each file" in your browser's download settings if you want to choose a location every time.</p>
+          <p class="lead"><b>Load Session</b> opens a file picker; selecting a previously saved <code>.json</code> file restores both tabs to that exact state, including which Attendance Scenario was selected. Loading is tolerant of older or partial files — any field missing from the file falls back to the same guideline defaults a fresh page load would use, rather than breaking, so a session saved by an earlier version of the tool will still load cleanly.</p>
         </div>
 
       </div>
@@ -501,17 +513,42 @@ function arcPath(cx,cy,r,startAngle,endAngle){
 function valueToAngle(v,max){ const vv=clamp(v,0,max); return 180-(vv/max)*180; }
 function drawGauge(svgEl,{value,max,zones,unit='',decimals=0,sub=''}){
   const cx=110, cy=98, r=82;
+  const uid='g'+Math.random().toString(36).slice(2,8);
   let html='';
+  html+=`<defs>
+    <radialGradient id="hub-${uid}" cx="35%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#3a4a63"/><stop offset="100%" stop-color="#0d1420"/>
+    </radialGradient>
+    <linearGradient id="needle-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2b3852"/><stop offset="100%" stop-color="#0d1420"/>
+    </linearGradient>
+    <filter id="shadow-${uid}" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.6" flood-color="#0d1420" flood-opacity="0.35"/>
+    </filter>
+  </defs>`;
+  // faint full track behind the coloured zones, so there are never visible gaps
+  html+=`<path d="${arcPath(cx,cy,r,180,0)}" stroke="#e7eaef" stroke-width="15" fill="none" stroke-linecap="round"/>`;
   let prevAngle=180;
   zones.forEach(z=>{
     const angle=valueToAngle(z.to*max,max);
-    html+=`<path d="${arcPath(cx,cy,r,prevAngle,angle)}" stroke="${z.color}" stroke-width="15" fill="none"/>`;
+    html+=`<path d="${arcPath(cx,cy,r,prevAngle,angle)}" stroke="${z.color}" stroke-width="15" fill="none" stroke-linecap="butt"/>`;
     prevAngle=angle;
   });
+  // tick marks at 0/25/50/75/100%
+  [0,0.25,0.5,0.75,1].forEach(f=>{
+    const ang=valueToAngle(f*max,max);
+    const inner=polarToCartesian(cx,cy,r-10,ang), outer=polarToCartesian(cx,cy,r+10,ang);
+    html+=`<line x1="${inner.x.toFixed(2)}" y1="${inner.y.toFixed(2)}" x2="${outer.x.toFixed(2)}" y2="${outer.y.toFixed(2)}" stroke="#fff" stroke-width="2"/>`;
+  });
   const na=valueToAngle(value,max);
-  const tip=polarToCartesian(cx,cy,r*0.74,na);
-  html+=`<line x1="${cx}" y1="${cy}" x2="${tip.x.toFixed(2)}" y2="${tip.y.toFixed(2)}" stroke="#101826" stroke-width="3" stroke-linecap="round"/>`;
-  html+=`<circle cx="${cx}" cy="${cy}" r="5.5" fill="#101826"/>`;
+  const tip=polarToCartesian(cx,cy,r*0.76,na);
+  const tailAng=na+180;
+  const tail=polarToCartesian(cx,cy,10,tailAng);
+  const perp1=polarToCartesian(cx,cy,4,na+90), perp2=polarToCartesian(cx,cy,4,na-90);
+  // tapered needle (triangle) rather than a plain line, with a soft drop shadow
+  html+=`<polygon points="${tip.x.toFixed(2)},${tip.y.toFixed(2)} ${perp1.x.toFixed(2)},${perp1.y.toFixed(2)} ${tail.x.toFixed(2)},${tail.y.toFixed(2)} ${perp2.x.toFixed(2)},${perp2.y.toFixed(2)}" fill="url(#needle-${uid})" filter="url(#shadow-${uid})"/>`;
+  html+=`<circle cx="${cx}" cy="${cy}" r="7" fill="url(#hub-${uid})" filter="url(#shadow-${uid})"/>`;
+  html+=`<circle cx="${cx}" cy="${cy}" r="2.2" fill="#6b7d9c"/>`;
   html+=`<text x="${cx}" y="${cy+32}" text-anchor="middle" class="gauge-value">${fmt(value,decimals)}${unit}</text>`;
   if(sub) html+=`<text x="${cx}" y="${cy+48}" text-anchor="middle" font-family="var(--mono)" font-size="9.5" fill="#55637a">${sub}</text>`;
   svgEl.setAttribute('viewBox','0 0 220 150');
@@ -1267,6 +1304,28 @@ function rptBadge(margin){
 function rptStat(num,unit,label,desc,warn){
   return `<div class="rptStat${warn?' warn':''}"><div class="rptStatNum">${num}<span>${unit}</span></div><div class="rptStatLabel">${escapeHtml(label)}</div>${desc?`<div class="rptStatDesc">${escapeHtml(desc)}</div>`:''}</div>`;
 }
+function rptStatRow(stats,format){
+  if(format==='word'){
+    // Word's engine does not reliably lay out inline-block/flex — use a real table instead.
+    const w=Math.floor(100/stats.length);
+    return `<table style="width:100%;border-collapse:collapse;margin:10pt 0;table-layout:fixed"><tr>${stats.map(st=>`
+      <td style="width:${w}%;vertical-align:top;background:#f4f6f9;border:0.5pt solid #ccc;border-top:3pt solid ${st.warn?'#b23a2e':'#16305c'};padding:8pt">
+        <div style="font-size:20pt;font-weight:bold;color:${st.warn?'#b23a2e':'#16305c'}">${st.num}<span style="font-size:10pt;font-weight:normal;color:#666"> ${st.unit}</span></div>
+        <div style="font-size:8pt;color:#666;text-transform:uppercase;letter-spacing:0.5pt">${escapeHtml(st.label)}</div>
+        ${st.desc?`<div style="font-size:8pt;color:#444;margin-top:4pt">${escapeHtml(st.desc)}</div>`:''}
+      </td>`).join('')}</tr></table>`;
+  }
+  return `<div class="rptStatRow">${stats.map(st=>rptStat(st.num,st.unit,st.label,st.desc,st.warn)).join('')}</div>`;
+}
+function rptPageBreakHTML(format){
+  // The canonical Word-safe manual page break; a plain empty div does not reliably break in Word.
+  if(format==='word') return `<br clear="all" style="mso-special-character:line-break;page-break-before:always">`;
+  return `<div class="rptPageBreak"></div>`;
+}
+function rptFootHTML(left,right,format){
+  if(format==='word') return `<div class="rptFoot">${left}<br>${right}</div>`;
+  return `<div class="rptFoot"><span>${left}</span><span>${right}</span></div>`;
+}
 function rptLetterhead(title,subtitle){
   return `<div class="rptLetterhead">
     <svg class="rptMark" width="40" height="40" viewBox="0 0 56 56" fill="none">
@@ -1280,7 +1339,7 @@ function rptLetterhead(title,subtitle){
   </div>`;
 }
 
-function rptCoverPage(subtitle,proj,preparedFor,preparedBy,dateStr){
+function rptCoverPage(subtitle,proj,preparedFor,preparedBy,dateStr,format){
   return `<div class="rptCover">
     <svg width="88" height="88" viewBox="0 0 56 56" fill="none" style="margin-bottom:18px">
       <rect x="2" y="2" width="52" height="52" stroke="#16305c" stroke-width="2"/>
@@ -1298,7 +1357,7 @@ function rptCoverPage(subtitle,proj,preparedFor,preparedBy,dateStr){
       <tr><td>Date</td><td><b>${dateStr}</b></td></tr>
     </table>
   </div>
-  <div class="rptPageBreak"></div>`;
+  ${rptPageBreakHTML(format)}`;
 }
 
 function rptSignOff(preparedBy){
@@ -1320,11 +1379,11 @@ function buildScenarioDetailSectionTab1(sectionLabel,sr,s,format){
   const chartHtml = format==='pdf'? embedSvgChart(drawDualAreaChart,{bins:sr.dayProfile.bins,width:640,height:190}) : '<p class="note" style="font-size:10.5px;color:#888">Chart image available in the PDF export.</p>';
   const marginChartHtml = format==='pdf'? `<div style="max-width:500px">${embedDivChart(drawMarginChart,sr.checks)}</div>` : '<p class="note" style="font-size:10.5px;color:#888">Chart image available in the PDF export.</p>';
   return `<h2>${escapeHtml(sectionLabel)}</h2>
-    <div class="rptStatRow">
-      ${rptStat(fmt(sr.designPopulation*sr.attendanceRate/100,0),'people','Population',`${fmt(sr.attendanceRate,0)}% attendance`)}
-      ${rptStat(fmt(sr.lambda,1),'ppl/min','Peak arrival (\u03bb)','')}
-      ${rptStat((w2.margin>=0?'+':'')+fmt(w2.margin,1),'%','Governing margin',w2.name,w2.margin<0)}
-    </div>
+    ${rptStatRow([
+      {num:fmt(sr.designPopulation*sr.attendanceRate/100,0), unit:'people', label:'Population', desc:`${fmt(sr.attendanceRate,0)}% attendance`},
+      {num:fmt(sr.lambda,1), unit:'ppl/min', label:'Peak arrival (\u03bb)', desc:''},
+      {num:(w2.margin>=0?'+':'')+fmt(w2.margin,1), unit:'%', label:'Governing margin', desc:w2.name, warn:w2.margin<0},
+    ], format)}
     <table class="rptTable"><tr><th>Check</th><th>Required / Target</th><th>Actual / Modeled</th><th>Margin</th></tr>
       <tr><td>Reception Throughput</td><td>${fmt(sr.lambda,1)} ppl/min demand</td><td>${fmt(sr.c*sr.mu)} ppl/min capacity</td><td>${rptBadge(sr.marginReception)}</td></tr>
       <tr><td>Lobby Density (LOS)</td><td>${fmt(s.losTarget,1)} sf/person target</td><td>${sr.stable?fmt(sr.density,1):'\u2014'} sf/person</td><td>${rptBadge(sr.marginDensity)}</td></tr>
@@ -1370,17 +1429,17 @@ function buildReportHTML(tab,mode,format){
         ${rptLetterhead('Building Traffic Flow Analyser','1-Page Executive Summary')}
         <table class="rptMeta"><tr><td>Project</td><td><b>${proj}</b></td><td>Date</td><td><b>${dateStr}</b></td></tr>
         <tr><td>Prepared for</td><td><b>${s.preparedFor?escapeHtml(s.preparedFor):'\u2014'}</b></td><td>Scenario</td><td><b>${escapeHtml(ATTENDANCE_SCENARIOS[s.attendanceScenario].label)} (${fmt(r.attendanceRate,0)}%)</b></td></tr></table>
-        <div class="rptStatRow">
-          ${rptStat(fmt(r.designPopulation*r.attendanceRate/100,0),'people','Population',`${fmt(r.attendanceRate,0)}% attendance`)}
-          ${rptStat(fmt(r.lambda,1),'ppl/min','Peak arrival (\u03bb)','')}
-          ${rptStat(fmt(r.rho*100,0),'%','Reception utilization','')}
-          ${rptStat((worst.margin>=0?'+':'')+fmt(worst.margin,1),'%','Governing margin',worst.name,worst.margin<0)}
-        </div>
+        ${rptStatRow([
+          {num:fmt(r.designPopulation*r.attendanceRate/100,0), unit:'people', label:'Population', desc:`${fmt(r.attendanceRate,0)}% attendance`},
+          {num:fmt(r.lambda,1), unit:'ppl/min', label:'Peak arrival (\u03bb)', desc:''},
+          {num:fmt(r.rho*100,0), unit:'%', label:'Reception utilization', desc:''},
+          {num:(worst.margin>=0?'+':'')+fmt(worst.margin,1), unit:'%', label:'Governing margin', desc:worst.name, warn:worst.margin<0},
+        ], format)}
         <div class="rptCallout"><b>Governing constraint: ${escapeHtml(worst.name)}</b> \u2014 margin ${rptBadge(worst.margin)}<br>${escapeHtml(worst.detail)}</div>
         <p>${escapeHtml(plainLanguageSummary(worst,r,s))}</p>
         ${chartHtml}
         ${rptSignOff(s.preparedBy)}
-        <div class="rptFoot"><span>Building Traffic Flow Analyser \u00b7 ${proj}</span><span>Generated ${dateStr}</span></div>
+        ${rptFootHTML('Building Traffic Flow Analyser \u00b7 '+proj, 'Generated '+dateStr, format)}
       </div>`;
     }
 
@@ -1390,7 +1449,7 @@ function buildReportHTML(tab,mode,format){
       day1: computeTab1({...s, attendanceScenario:'day1'}),
       day2: computeTab1({...s, attendanceScenario:'day2'}),
     };
-    const coverHtml = mode==='full' ? rptCoverPage('Design Report — Full Parametric Model', projRaw, s.preparedFor, s.preparedBy, dateStr) : '';
+    const coverHtml = mode==='full' ? rptCoverPage('Design Report — Full Parametric Model', projRaw, s.preparedFor, s.preparedBy, dateStr, format) : '';
     const bank0=(s.liftBanks&&s.liftBanks[0])||{};
     const provRows=[
       rptProvenanceRow('Total Headcount', s.population, fmt(r.designPopulation), 'people'),
@@ -1421,11 +1480,11 @@ function buildReportHTML(tab,mode,format){
       <tr><td>Scenario shown</td><td colspan="3"><b>${escapeHtml(ATTENDANCE_SCENARIOS[s.attendanceScenario].label)} (${fmt(r.attendanceRate,0)}% attendance)</b></td></tr></table>
 
       <h2>1. Executive Summary</h2>
-      <div class="rptStatRow">
-        ${rptStat(fmt(r.designPopulation*r.attendanceRate/100,0),'people','Population at this scenario',`${fmt(r.designPopulation)} design headcount × ${fmt(r.attendanceRate,0)}% attendance`)}
-        ${rptStat(fmt(r.lambda,1),'ppl/min','Peak arrival rate (λ)','Feeds reception queue, density, and every lift bank\u2019s real-time check')}
-        ${rptStat((worst.margin>=0?'+':'')+fmt(worst.margin,1),'%','Governing margin',worst.name,worst.margin<0)}
-      </div>
+      ${rptStatRow([
+        {num:fmt(r.designPopulation*r.attendanceRate/100,0), unit:'people', label:'Population at this scenario', desc:`${fmt(r.designPopulation)} design headcount × ${fmt(r.attendanceRate,0)}% attendance`},
+        {num:fmt(r.lambda,1), unit:'ppl/min', label:'Peak arrival rate (λ)', desc:'Feeds reception queue, density, and every lift bank\u2019s real-time check'},
+        {num:(worst.margin>=0?'+':'')+fmt(worst.margin,1), unit:'%', label:'Governing margin', desc:worst.name, warn:worst.margin<0},
+      ], format)}
       <div class="rptCallout"><b>Governing constraint: ${escapeHtml(worst.name)}</b> — margin ${rptBadge(worst.margin)}<br>${escapeHtml(worst.detail)}</div>
       <p>${escapeHtml(plainLanguageSummary(worst,r,s))}</p>
 
@@ -1441,7 +1500,7 @@ function buildReportHTML(tab,mode,format){
       </table>
       <p class="note" style="font-size:11px;color:#888;margin-top:-8px">Day 0 = 100% design capacity (hard ceiling). Day 1/Day 2 rates are editable peer-industry guidelines, shown for the currently selected Industry preset.</p>
 
-      <div class="rptPageBreak"></div>
+      ${rptPageBreakHTML(format)}
       <h2>4. Key Inputs</h2>
       <table class="rptTable"><tr><th>Parameter</th><th>Value</th></tr>
         <tr><td>Total Headcount (design)</td><td>${fmt(r.designPopulation)} people</td></tr>
@@ -1454,16 +1513,16 @@ function buildReportHTML(tab,mode,format){
         ${r.bankResults.map(br=>`<tr><td>Lift Bank: ${escapeHtml(br.name)}</td><td>${fmt(br.totalLifts)} lifts, RTT ${fmt(br.rtt,0)}s, serving ${fmt(br.population,0)} ppl</td></tr>`).join('')}
       </table>
 
-      <div class="rptPageBreak"></div>
+      ${rptPageBreakHTML(format)}
       ${buildScenarioDetailSectionTab1('5. Day 0 \u2014 Full Detailed Analysis (Design / Max Capacity)', scenarios.day0, s, format)}
 
-      <div class="rptPageBreak"></div>
+      ${rptPageBreakHTML(format)}
       ${buildScenarioDetailSectionTab1('6. Day 1 \u2014 Full Detailed Analysis (Average Attendance)', scenarios.day1, s, format)}
 
-      <div class="rptPageBreak"></div>
+      ${rptPageBreakHTML(format)}
       ${buildScenarioDetailSectionTab1('7. Day 2 \u2014 Full Detailed Analysis (Peak Attendance)', scenarios.day2, s, format)}
 
-      <div class="rptPageBreak"></div>
+      ${rptPageBreakHTML(format)}
       <h2>8. Assumptions &amp; Data Provenance</h2>
       <p style="font-size:11.5px;color:#666">${guidelineCount} of ${provRows.length} core inputs are still on guideline defaults \u2014 review before treating this as a final estimate.</p>
       <table class="rptTable"><tr><th>Parameter</th><th>Value Used</th><th>Source</th></tr>${provRows.join('')}</table>
@@ -1471,9 +1530,9 @@ function buildReportHTML(tab,mode,format){
       <h2>9. Methodology Notes</h2>
       <p>Reception throughput uses M/M/c (Erlang C) queueing. Vertical transport is checked two ways per lift bank: the industry-standard 5-minute handling capacity (HC5%, total-population basis) and a real-time queue check (arrival-rate basis, λ from the same peak model driving reception). Egress width follows an IBC-style occupant-load × width-factor method; an optional metric (mm/person) check is available for staircase and corridor/door sizing, rounded to 500mm modules with a 2m minimum at reception level. Full methodology is documented in the Documentation tab of the tool.</p>
 
-      <div class="rptPageBreak"></div>
+      ${rptPageBreakHTML(format)}
       ${rptSignOff(s.preparedBy)}
-      <div class="rptFoot"><span>Building Traffic Flow Analyser \u00b7 ${escapeHtml(proj)}</span><span>Generated ${dateStr} \u00b7 Planning-stage estimate \u2014 verify against local code before construction</span></div>
+      ${rptFootHTML('Building Traffic Flow Analyser \u00b7 '+escapeHtml(proj), 'Generated '+dateStr+' \u00b7 Planning-stage estimate \u2014 verify against local code before construction', format)}
     </div>`;
     return html;
   } else {
@@ -1494,15 +1553,15 @@ function buildReportHTML(tab,mode,format){
         ${rptLetterhead('Building Traffic Flow Analyser','1-Page Executive Summary — Thumb-Rule')}
         <table class="rptMeta"><tr><td>Project</td><td><b>${proj}</b></td><td>Date</td><td><b>${dateStr}</b></td></tr>
         <tr><td>Prepared for</td><td><b>${s.preparedFor?escapeHtml(s.preparedFor):'\u2014'}</b></td><td>Scenario</td><td><b>${escapeHtml(ATTENDANCE_SCENARIOS[s.attendanceScenario].label)} (${fmt(r.attendanceRate,0)}%)</b></td></tr></table>
-        <div class="rptStatRow">
-          ${rptStat(fmt(r.designPopulation*r.attendanceRate/100,0),'people','Population',`${fmt(r.attendanceRate,0)}% attendance`)}
-          ${rptStat(fmt(r.lambda,1),'ppl/min','Peak arrival rate','')}
-          ${rptStat((worst2.margin>=0?'+':'')+fmt(worst2.margin,1),'%','Governing margin',worst2.name,worst2.margin<0)}
-        </div>
+        ${rptStatRow([
+          {num:fmt(r.designPopulation*r.attendanceRate/100,0), unit:'people', label:'Population', desc:`${fmt(r.attendanceRate,0)}% attendance`},
+          {num:fmt(r.lambda,1), unit:'ppl/min', label:'Peak arrival rate', desc:''},
+          {num:(worst2.margin>=0?'+':'')+fmt(worst2.margin,1), unit:'%', label:'Governing margin', desc:worst2.name, warn:worst2.margin<0},
+        ], format)}
         <div class="rptCallout"><b>Thumb-rule governing item: ${escapeHtml(worst2.name)}</b> \u2014 margin ${rptBadge(worst2.margin)}<br>Required ${fmt(worst2.required)} ${worst2.unit} vs actual ${fmt(worst2.actual)} ${worst2.unit}</div>
         ${chartHtml}
         ${rptSignOff(s.preparedBy)}
-        <div class="rptFoot"><span>Building Traffic Flow Analyser \u00b7 ${proj}</span><span>Generated ${dateStr}</span></div>
+        ${rptFootHTML('Building Traffic Flow Analyser \u00b7 '+proj, 'Generated '+dateStr, format)}
       </div>`;
     }
 
@@ -1512,7 +1571,7 @@ function buildReportHTML(tab,mode,format){
       day1: computeTab2({...s, attendanceScenario:'day1'}),
       day2: computeTab2({...s, attendanceScenario:'day2'}),
     };
-    const coverHtml2 = mode==='full' ? rptCoverPage('Thumb-Rule Report — Quick Estimate', projRaw2, s.preparedFor, s.preparedBy, dateStr) : '';
+    const coverHtml2 = mode==='full' ? rptCoverPage('Thumb-Rule Report — Quick Estimate', projRaw2, s.preparedFor, s.preparedBy, dateStr, format) : '';
     const t2ProvRows=[
       rptProvenanceRow('Total Headcount', s.population, fmt(r.designPopulation), 'people'),
       rptProvenanceRow('Arrival Peak Time', s.arrivalPeakTimeThumb, formatClock(s.arrivalPeakTimeThumb??9), ''),
@@ -1536,11 +1595,11 @@ function buildReportHTML(tab,mode,format){
       <tr><td>Scenario shown</td><td colspan="3"><b>${escapeHtml(ATTENDANCE_SCENARIOS[s.attendanceScenario].label)} (${fmt(r.attendanceRate,0)}% attendance)</b></td></tr></table>
 
       <h2>1. Insights</h2>
-      <div class="rptStatRow">
-        ${rptStat(fmt(r.designPopulation*r.attendanceRate/100,0),'people','Population at this scenario','')}
-        ${rptStat(fmt(r.lambda,1),'ppl/min','Peak arrival rate','')}
-        ${rptStat((worst2.margin>=0?'+':'')+fmt(worst2.margin,1),'%','Governing margin',worst2.name,worst2.margin<0)}
-      </div>
+      ${rptStatRow([
+        {num:fmt(r.designPopulation*r.attendanceRate/100,0), unit:'people', label:'Population at this scenario', desc:''},
+        {num:fmt(r.lambda,1), unit:'ppl/min', label:'Peak arrival rate', desc:''},
+        {num:(worst2.margin>=0?'+':'')+fmt(worst2.margin,1), unit:'%', label:'Governing margin', desc:worst2.name, warn:worst2.margin<0},
+      ], format)}
       ${insights2.map(i=>`<p><b>${escapeHtml(i.title)}.</b> ${escapeHtml(i.text)}</p>`).join('')}
 
       <h2>2. Scenario Comparison — Day 0 / Day 1 / Day 2</h2>
@@ -1553,7 +1612,7 @@ function buildReportHTML(tab,mode,format){
         }).join('')}
       </table>
 
-      <div class="rptPageBreak"></div>
+      ${rptPageBreakHTML(format)}
       <h2>3. Key Inputs</h2>
       <table class="rptTable"><tr><th>Parameter</th><th>Value</th></tr>
         <tr><td>Total Headcount</td><td>${fmt(r.designPopulation)} people</td></tr>
@@ -1572,23 +1631,23 @@ function buildReportHTML(tab,mode,format){
       </table>
       <div class="rptCallout">Thumb-rule estimate \u2014 a conservative simplification of the full parametric model in Tab 01. Jump lifts carry basement parking arrivals to reception and are excluded from the elevator ratio above, since they serve a different population and a much shorter trip.</div>
 
-      <div class="rptPageBreak"></div>
+      ${rptPageBreakHTML(format)}
       ${buildScenarioDetailSectionTab2('5. Day 0 \u2014 Full Detail (Design / Max Capacity)', t2Scenarios.day0, s, format)}
 
-      <div class="rptPageBreak"></div>
+      ${rptPageBreakHTML(format)}
       ${buildScenarioDetailSectionTab2('6. Day 1 \u2014 Full Detail (Average Attendance)', t2Scenarios.day1, s, format)}
 
-      <div class="rptPageBreak"></div>
+      ${rptPageBreakHTML(format)}
       ${buildScenarioDetailSectionTab2('7. Day 2 \u2014 Full Detail (Peak Attendance)', t2Scenarios.day2, s, format)}
 
-      <div class="rptPageBreak"></div>
+      ${rptPageBreakHTML(format)}
       <h2>8. Assumptions &amp; Data Provenance</h2>
       <p style="font-size:11.5px;color:#666">${t2GuidelineCount} of ${t2ProvRows.length} core inputs are still on guideline defaults \u2014 review before treating this as a final estimate.</p>
       <table class="rptTable"><tr><th>Parameter</th><th>Value Used</th><th>Source</th></tr>${t2ProvRows.join('')}</table>
 
-      <div class="rptPageBreak"></div>
+      ${rptPageBreakHTML(format)}
       ${rptSignOff(s.preparedBy)}
-      <div class="rptFoot"><span>Building Traffic Flow Analyser \u00b7 ${proj}</span><span>Generated ${dateStr}</span></div>
+      ${rptFootHTML('Building Traffic Flow Analyser \u00b7 '+proj, 'Generated '+dateStr, format)}
     </div>`;
     return html;
   }
@@ -1603,11 +1662,11 @@ function buildScenarioDetailSectionTab2(sectionLabel,sr,s,format){
   const w2=[...srItems].sort((a,b)=>a.margin-b.margin)[0];
   const chartHtml = format==='pdf'? embedSvgChart(drawDualAreaChart,{bins:sr.dayProfile.bins,width:640,height:190}) : '<p class="note" style="font-size:10.5px;color:#888">Chart image available in the PDF export.</p>';
   return `<h2>${escapeHtml(sectionLabel)}</h2>
-    <div class="rptStatRow">
-      ${rptStat(fmt(sr.designPopulation*sr.attendanceRate/100,0),'people','Population',`${fmt(sr.attendanceRate,0)}% attendance`)}
-      ${rptStat(fmt(sr.lambda,1),'ppl/min','Peak arrival rate','')}
-      ${rptStat((w2.margin>=0?'+':'')+fmt(w2.margin,1),'%','Governing margin',w2.name,w2.margin<0)}
-    </div>
+    ${rptStatRow([
+      {num:fmt(sr.designPopulation*sr.attendanceRate/100,0), unit:'people', label:'Population', desc:`${fmt(sr.attendanceRate,0)}% attendance`},
+      {num:fmt(sr.lambda,1), unit:'ppl/min', label:'Peak arrival rate', desc:''},
+      {num:(w2.margin>=0?'+':'')+fmt(w2.margin,1), unit:'%', label:'Governing margin', desc:w2.name, warn:w2.margin<0},
+    ], format)}
     <table class="rptTable"><tr><th>Item</th><th>Required</th><th>Actual</th><th>Margin</th></tr>
       ${srItems.map(it=>`<tr><td>${escapeHtml(it.name)}</td><td>${fmt(it.required)} ${it.unit}</td><td>${fmt(it.actual)} ${it.unit}</td><td>${rptBadge(it.margin)}</td></tr>`).join('')}
     </table>
@@ -1710,6 +1769,7 @@ function exportWord(tab){
     td,th{border:0.5pt solid #999;padding:4pt 6pt;font-size:10pt;text-align:left;}
     th{background:#16305c;color:#fff;}
     .rptFoot{font-size:8.5pt;color:#666;margin-top:14pt;}
+    .rptFoot span{display:block;margin-bottom:2pt;}
     .rptMeta td{border:none;padding:2pt 8pt 2pt 0;font-size:10pt;}
     .rptPageBreak{page-break-before:always; mso-page-break-before:always; height:0;}
     .rptBadge{font-weight:bold;padding:1pt 6pt;}
