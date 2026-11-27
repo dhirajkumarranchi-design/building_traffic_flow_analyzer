@@ -129,6 +129,9 @@ input.isGuideValue::placeholder{color:var(--ink-faint);}
 .rmBtn{flex:0 0 auto;width:30px;height:30px;background:transparent;color:var(--ink-faint);border:1px solid var(--line);border-radius:6px;cursor:pointer;font-size:15px;line-height:1;}
 .rmBtn:hover{color:var(--red);border-color:var(--red);background:var(--red-tint);}
 .bankName{flex:1;font-family:var(--sans);font-size:13.5px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper-2);}
+.shiftTimes{margin-top:8px;gap:12px;}
+.timeLbl{flex:1;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-soft);margin:0 !important;}
+.timeLbl input{font-family:var(--sans);font-size:13.5px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--paper-2);color:var(--ink);width:100%;}
 .bypassLabel{display:flex !important;align-items:center;gap:8px;font-weight:400;justify-content:flex-start !important;}
 
 /* Results */
@@ -234,6 +237,47 @@ footer span:first-child{color:var(--ink-soft);font-weight:500;}
 .vbarCol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;}
 .vbarBar{width:70%;border-radius:4px 4px 0 0;}
 .vbarLab{font-size:10px;color:var(--ink-faint);margin-top:6px;}
+
+/* Morning simulation */
+.simCard{padding:28px 28px 24px;}
+.simHead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;}
+.simHead h4{margin:0 !important;}
+.simHead .byline{font-size:12.5px;color:var(--ink-faint);}
+.simLoading{height:280px;border-radius:12px;background:linear-gradient(90deg,var(--paper-3) 0%,#eef0f3 50%,var(--paper-3) 100%);background-size:200% 100%;animation:simShimmer 1.2s linear infinite;}
+@keyframes simShimmer{from{background-position:200% 0;}to{background-position:-200% 0;}}
+.simControls{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px;}
+.simControls label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--ink-soft);flex:1;min-width:220px;}
+.simControls select{font-family:var(--sans);font-size:13.5px;border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 10px;background:var(--paper-2);color:var(--ink);}
+.simLiveWrap{background:var(--paper-2);border:1px solid var(--line-soft);border-radius:12px;padding:12px 12px 10px;margin-bottom:20px;}
+.simLive{width:100%;height:auto;display:block;}
+@media (max-width:700px){.simLiveWrap{overflow-x:auto;}.simLive{min-width:600px;}}
+.simPlayer{display:flex;align-items:center;gap:12px;margin-top:8px;}
+.simPlayer input[type=range]{flex:1;accent-color:var(--ink);}
+.simPlayer select{font-family:var(--sans);font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:var(--paper-2);color:var(--ink-2);}
+.simPlayBtn{width:34px;height:34px;border-radius:50%;border:none;background:var(--ink);color:#fff;font-size:12px;cursor:pointer;flex:0 0 auto;}
+.simPlayBtn:hover{background:#000;}
+.simTiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:24px;}
+.simTile{background:var(--paper-3);border-radius:12px;padding:18px 20px;}
+.simTileHead{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:10px;}
+.simTileHead .badge{margin-left:auto;}
+.simSwatch{width:10px;height:10px;border-radius:50%;flex:0 0 auto;}
+.simBig{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums;}
+.simSmall{font-size:12.5px;color:var(--ink-soft);margin-bottom:12px;}
+table.simMini{width:100%;border-collapse:collapse;font-size:13px;}
+table.simMini td{padding:5px 0;border-top:1px solid #eceef2;color:var(--ink-2);}
+table.simMini td:last-child{text-align:right;font-variant-numeric:tabular-nums;}
+.muted{color:var(--ink-faint);font-weight:400;}
+.simCharts{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:8px;}
+@media (max-width:1100px){.simCharts{grid-template-columns:1fr;}}
+.simChartTitle{font-size:13.5px;font-weight:600;color:var(--ink);margin-bottom:8px;}
+.simChart{width:100%;height:210px;display:block;}
+.simCard .chartLegend{flex-wrap:wrap;gap:8px 20px;margin-bottom:14px;}
+.simCard .chartLegend .muted{margin-left:auto;}
+.simWhatIf{margin-top:20px;padding-top:20px;border-top:1px solid var(--line-soft);}
+.simWhatIfRow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 0;font-size:14px;color:var(--ink-2);border-bottom:1px solid var(--line-soft);}
+.simWhatIfRow:last-child{border-bottom:none;}
+.simWhatIfRow .badge{margin-left:auto;}
+.simNote{margin-top:16px;}
 
 /* Export toolbar */
 .exportBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;}
@@ -350,7 +394,7 @@ table.rptTable tr.rptHl td{font-weight:600;}
           <div class="callout"><b>Functional / comfort capacity</b> — how many people the lobby can hold before queues back up or the space feels congested. A design decision, measured against Pedestrian Level of Service (LOS).</div>
           <div class="callout amber"><b>Life-safety egress capacity</b> — the code-mandated occupant load and required exit width. A hard, non-negotiable ceiling, independent of how the space feels.</div>
           <p class="lead">Two ways to use it: <b>Tab 01</b> is the full parametric model (queueing theory, calculated PHF, real elevator traffic formulas). <b>Tab 02</b> is a fast, deliberately conservative thumb-rule check. Both now generate a short <b>Insights</b> panel — plain-language analysis synthesized live from whatever you've entered, not a canned summary.</p>
-          <p class="lead">Running more than one shift? Tab 01's <b>Shift Mix</b> lets you add up to four concurrent shifts, each with its own population share — the Daily Traffic Profile chart combines them by superposition and automatically flags where one shift's departure collides with another's arrival.</p>
+          <p class="lead">Running more than one shift? Tab 01's <b>Shift Mix</b> lets you add up to four concurrent shifts, each with its own population share and its own arrive and leave times — the Daily Traffic Profile chart combines them by superposition and automatically flags where one shift's departure collides with another's arrival. Use it to test a <b>staggered start</b> (for example 08:30 / 09:30 / 10:30). If your sector or shift pattern is not in the lists, pick <b>Custom</b>: the header and reports then show your own industry name and your actual shift times.</p>
           <p class="note">Default scenario loaded: Industry = FSP / BFSI Global Capability Centre. Shift = General / Day, India (09:00–18:00). Both are changeable in Tab 01.</p>
         </div>
 
@@ -473,9 +517,27 @@ table.rptTable tr.rptHl td{font-weight:600;}
 
         <div class="docSection">
           <h2 class="sectionTitle">13 — Saving and Loading a Session</h2>
-          <p class="lead">A session bar sits just under the title block, visible on every tab: <b>Save Session</b>, <b>Load Session</b>, and a status line. This is separate from exporting a report — a session file captures every input on both tabs so you can pick up exactly where you left off, hand a scenario to a colleague, or keep a library of past projects.</p>
-          <p class="lead"><b>Save Session</b> downloads a <code>.json</code> file containing every field on Tab 01 and Tab 02, timestamped and versioned. It uses a standard browser download rather than a native "save as" dialog — the File System Access API that offers the latter is unreliable when this file is opened directly from disk (<code>file://</code>), which is how this tool is normally used, so enable "Ask where to save each file" in your browser's download settings if you want to choose a location every time.</p>
-          <p class="lead"><b>Load Session</b> opens a file picker; selecting a previously saved <code>.json</code> file restores both tabs to that exact state, including which Attendance Scenario was selected. Loading is tolerant of older or partial files — any field missing from the file falls back to the same guideline defaults a fresh page load would use, rather than breaking, so a session saved by an earlier version of the tool will still load cleanly.</p>
+          <p class="lead">A session bar sits just under the title block, visible on every tab: <b>Save session</b>, <b>Load session</b>, and a status line. This is separate from exporting a report — a session file captures every input on both tabs so you can pick up exactly where you left off, hand a scenario to a colleague, or keep a library of past projects.</p>
+          <p class="lead"><b>Save session</b> downloads a <code>.json</code> file containing every field on Tab 01 and Tab 02, timestamped and versioned. It uses a standard browser download rather than a native "save as" dialog — the File System Access API that offers the latter is unreliable when this file is opened directly from disk (<code>file://</code>), which is how this tool is normally used, so enable "Ask where to save each file" in your browser's download settings if you want to choose a location every time.</p>
+          <p class="lead"><b>Load session</b> opens a file picker; selecting a previously saved <code>.json</code> file restores both tabs to that exact state, including which Attendance Scenario was selected. Loading is tolerant of older or partial files — any field missing from the file falls back to the same guideline defaults a fresh page load would use, rather than breaking, so a session saved by an earlier version of the tool will still load cleanly.</p>
+        </div>
+
+        <div class="docSection">
+          <h2 class="sectionTitle">14 — Morning Peak Simulation</h2>
+          <p class="lead">The formulas in Tab 01 give one steady-state answer for the busiest moment. The simulation shows the <b>whole morning</b>: how long the queues get, how long people actually wait, and when the backlog clears — including the cases where the formulas can only say "∞".</p>
+          <h3 class="docH3">How it works</h3>
+          <ul class="docList">
+            <li><b>People:</b> every person is simulated individually. Arrivals are random (a time-varying Poisson process) and follow the same Daily Traffic Profile as the charts, so attendance scenario, shift mix and staggered times all flow through.</li>
+            <li><b>Reception:</b> one first-come-first-served line feeding all lanes. Service times are random with the variability you choose (from card readers to security screening).</li>
+            <li><b>Walk:</b> 30 seconds from reception (or from the basement) to the lift lobby.</li>
+            <li><b>Lifts:</b> one car loads at a time; it leaves when it reaches the practical load (80% of rated capacity by default) or 10 seconds after the first person boards. The car is then away for a <b>load-dependent round trip</b> (CIBSE Guide D up-peak structure, calibrated to your RTT at 80% load) — a half-empty car comes back sooner.</li>
+            <li><b>Many mornings:</b> 30 mornings are run with different random draws. The line on each chart is the typical morning; the shading covers 8 mornings in 10.</li>
+          </ul>
+          <h3 class="docH3">How accurate it is</h3>
+          <p class="lead">The engine was checked against theory. With fully random service, the simulated average reception wait is within about 1–5% of Erlang C at 73–93% utilisation, and a saturated lift bank carries within 0.5% of its theoretical capacity. Times are continuous (not rounded to the second), so short service times are not distorted.</p>
+          <div class="callout amber"><b>Limits.</b> The simulation covers the <b>arrival period only</b> — down-peak, lunch and interfloor traffic are not modelled, so lift waits at light loads are optimistic. Its accuracy is bounded by the inputs: the demand curve is a calibrated shape, not measured badge data. With real turnstile logs, results can be matched to a specific building.</div>
+          <h3 class="docH3">Why it may disagree with the real-time lift check</h3>
+          <p class="lead">The steady-state lift check uses the full rated car capacity. The simulation uses the practical load (80% by default), which is the industry convention, so it can show a lift bank as tighter than the formula does. Set practical loading to 100% to compare like with like.</p>
         </div>
 
       </div>
@@ -804,6 +866,7 @@ const SHIFT_PRESETS={
   us_west:       {label:'US – West Coast (21:30–06:30)',              short:'US – West Coast',    peakHourPct:74, phf:0.60, arrivalPeakTime:21.50,hoursToDeparturePeak:9.00},
   rotational:    {label:'Rotational A/B/C (round-the-clock)',         short:'Rotational A/B/C',   peakHourPct:62, phf:0.65, arrivalPeakTime:7.00, hoursToDeparturePeak:0.50},
   multi_shift:   {label:'Multi-Shift Campus (bidirectional changeover)',short:'Multi-Shift Changeover', peakHourPct:70, phf:0.55, arrivalPeakTime:14.00,hoursToDeparturePeak:0.50},
+  custom:        {label:'Custom shift — set your own times',          short:'Custom',             peakHourPct:60, phf:0.70, arrivalPeakTime:9.00, hoursToDeparturePeak:9.00},
 };
 // Thumb-rule tab uses cruder round-number equivalents of the same shift patterns
 const THUMB_SHIFT_PRESETS={
@@ -814,13 +877,67 @@ const THUMB_SHIFT_PRESETS={
   us_west:      {peakHourPct:80, sub15Pct:35},
   rotational:   {peakHourPct:70, sub15Pct:30},
   multi_shift:  {peakHourPct:80, sub15Pct:40},
+  custom:       null, // custom: keep the user's own values
 };
+
+/* ============================================================
+   LABEL HELPERS — what the header and reports call the selected
+   industry and shift(s). A preset whose driven values were edited
+   is shown as "(modified)"; edited shift times are shown explicitly.
+============================================================ */
+const INDUSTRY_DRIVEN_KEYS=['serviceRate','lingerTime','carOcc','bikeOcc','codeOLF'];
+function industryLabel(s){
+  if(s.industryPreset==='custom') return (s.customIndustryName||'').trim() || 'Custom industry';
+  const p=INDUSTRY_PRESETS[s.industryPreset];
+  if(!p) return '—';
+  const modified=INDUSTRY_DRIVEN_KEYS.some(k=>s[k]!=null && Math.abs(s[k]-p[k])>1e-9);
+  return p.short+(modified?' (modified)':'');
+}
+function clockToHours(str){
+  if(!str || !/^\d{1,2}:\d{2}/.test(str)) return null;
+  const [h,m]=str.split(':').map(Number);
+  return h+m/60;
+}
+function hoursToClockInput(h){
+  return formatClock(h);
+}
+// Effective arrival-peak and departure-peak clock times for one shift in the mix.
+// Single shift: the panel's own timing fields. Multiple shifts: per-shift overrides, else the preset.
+function shiftTimes(m,state,single){
+  const p=SHIFT_PRESETS[m.shiftKey]||SHIFT_PRESETS.general_india;
+  if(single){
+    const arr=state.arrivalPeakTime??p.arrivalPeakTime;
+    const hrs=state.hoursToDeparturePeak??p.hoursToDeparturePeak;
+    return {arr, hrs, dep:arr+hrs};
+  }
+  const arr=m.arr??p.arrivalPeakTime;
+  const presetDep=(p.arrivalPeakTime+p.hoursToDeparturePeak)%24;
+  const depClock=m.dep??presetDep;
+  let hrs=((depClock-arr)%24+24)%24;
+  if(hrs<0.25) hrs=p.hoursToDeparturePeak>=0.25?p.hoursToDeparturePeak:0.5;
+  return {arr, hrs, dep:arr+hrs};
+}
+function shiftLabel(m,state,single){
+  const p=SHIFT_PRESETS[m.shiftKey];
+  if(!p) return '—';
+  const t=shiftTimes(m,state,single);
+  const win=formatClock(t.arr)+'–'+formatClock(t.dep);
+  if(m.shiftKey==='custom') return 'Custom · '+win;
+  const changed=Math.abs(t.arr-p.arrivalPeakTime)>1e-6 || Math.abs(t.hrs-p.hoursToDeparturePeak)>1e-6;
+  return p.short+(changed?' · '+win:'');
+}
+function shiftMixLabel(state){
+  const mix=(state.shiftMix&&state.shiftMix.length)?state.shiftMix:[{shiftKey:state.shiftPreset,pct:100}];
+  const single=mix.length<=1;
+  if(single) return shiftLabel(mix[0],state,true);
+  return mix.map(m=>shiftLabel(m,state,false)).join(' + ');
+}
 
 /* ============================================================
    FIELD CONFIG — TAB 1 (parametric)
 ============================================================ */
 const T1_GROUPS=[
- {name:'Daily timing — when it happens', noteFn:s=>(s.shiftMix&&s.shiftMix.length>1)?'<span style="color:var(--amber)">Inactive — multiple shifts are configured, so each uses its own preset timing (see Shift Mix above).</span>':null, fields:[
+ {name:'Daily timing — when it happens', hidden:true, fields:[
    {key:'arrivalPeakTime',label:'Arrival Peak Time',unit:'24h clock',min:0,max:23.75,step:0.25,def:9.00,dec:2,formatFn:v=>'≈ '+formatClock(v)},
    {key:'hoursToDeparturePeak',label:'Hours to Departure Peak',unit:'hours',min:0.25,max:16,step:0.25,def:9.00,dec:2,formatFn:v=>'≈ '+fmtDuration(v)},
  ]},
@@ -875,6 +992,9 @@ function getDefaultT1State(){
   s.availableCorridorWidth=null;
   s.fireDoorWidth=null;
   s.olfClassification='';
+  s.simServiceVar='typical';
+  s.simLoadFactor=80;
+  s.customIndustryName='';
   // Apply the default Industry/Shift selections to the fields they drive — a genuinely
   // selected configuration is real information, not a guess, so these start populated
   // (raw project facts like population, spaces, and areas remain correctly blank above).
@@ -944,6 +1064,7 @@ function buildPanel(container,groups,state,onChange,extraFactory,topExtraFactory
   container.innerHTML='';
   if(topExtraFactory) container.appendChild(topExtraFactory());
   groups.forEach(g=>{
+    if(g.hidden) return;
     const gEl=document.createElement('div'); gEl.className='panelGroup';
     const h=document.createElement('h4'); h.innerHTML=g.name; gEl.appendChild(h);
     if(g.noteFn){
@@ -1057,14 +1178,15 @@ function buildDayProfile(s){
     // Multiple shifts: each shift uses its own preset's timing & PHF — no per-shift override UI.
     const peakHourPct = singleShift ? (s.peakHourPct??preset.peakHourPct) : preset.peakHourPct;
     const phf = singleShift ? getEffectivePHF(s) : preset.phf;
-    const arrivalPeakTime = singleShift ? (s.arrivalPeakTime??preset.arrivalPeakTime) : preset.arrivalPeakTime;
-    const hoursToDeparturePeak = singleShift ? (s.hoursToDeparturePeak??preset.hoursToDeparturePeak) : preset.hoursToDeparturePeak;
+    const st = shiftTimes(m, s, singleShift);
+    const arrivalPeakTime = st.arr;
+    const hoursToDeparturePeak = st.hrs;
 
     const PHV = popShare * (peakHourPct/100);
     const arrParams = computeTrapezoidParams(PHV, phf);
     const depPHF = clamp(phf*0.78, 0.40, 0.95);
     const depParams = computeTrapezoidParams(PHV, depPHF);
-    return {start:arrivalPeakTime, end:arrivalPeakTime+hoursToDeparturePeak, arrParams, depParams, label:preset.short, PHV, popShare};
+    return {start:arrivalPeakTime, end:arrivalPeakTime+hoursToDeparturePeak, arrParams, depParams, label:shiftLabel(m,s,singleShift), PHV, popShare};
   });
 
   let winStart=Infinity, winEnd=-Infinity;
@@ -1477,7 +1599,7 @@ function buildReportHTML(tab,mode,format){
       ${coverHtml}
       ${rptLetterhead('Building Traffic Flow Analyser','Design Report — Full Parametric Model')}
       <table class="rptMeta"><tr><td>Project</td><td><b>${proj}</b></td><td>Date</td><td><b>${dateStr}</b></td></tr>
-      <tr><td>Industry</td><td><b>${escapeHtml((INDUSTRY_PRESETS[s.industryPreset]||{}).short||'—')}</b></td><td>Shift</td><td><b>${escapeHtml((SHIFT_PRESETS[s.shiftPreset]||{}).short||'—')}${dp.multiShift?' + '+(dp.shiftCurves.length-1)+' more':''}</b></td></tr>
+      <tr><td>Industry</td><td><b>${escapeHtml(industryLabel(s))}</b></td><td>Shift</td><td><b>${escapeHtml(shiftMixLabel(s))}</b></td></tr>
       <tr><td>Scenario shown</td><td colspan="3"><b>${escapeHtml(ATTENDANCE_SCENARIOS[s.attendanceScenario].label)} (${fmt(r.attendanceRate,0)}% attendance)</b></td></tr></table>
 
       <h2>1. Executive Summary</h2>
@@ -1502,7 +1624,10 @@ function buildReportHTML(tab,mode,format){
       <p class="note" style="font-size:11px;color:#888;margin-top:-8px">Day 0 = 100% design capacity (hard ceiling). Day 1/Day 2 rates are editable peer-industry guidelines, shown for the currently selected Industry preset.</p>
 
       ${rptPageBreakHTML(format)}
-      <h2>4. Key Inputs</h2>
+      ${buildSimReportSection(4,s,format)}
+
+      ${rptPageBreakHTML(format)}
+      <h2>5. Key Inputs</h2>
       <table class="rptTable"><tr><th>Parameter</th><th>Value</th></tr>
         <tr><td>Total Headcount (design)</td><td>${fmt(r.designPopulation)} people</td></tr>
         <tr><td>Car / Two-wheeler Spaces</td><td>${fmt(s.carSpaces)} / ${fmt(s.bikeSpaces)}</td></tr>
@@ -1515,21 +1640,21 @@ function buildReportHTML(tab,mode,format){
       </table>
 
       ${rptPageBreakHTML(format)}
-      ${buildScenarioDetailSectionTab1('5. Day 0 \u2014 Full Detailed Analysis (Design / Max Capacity)', scenarios.day0, s, format)}
+      ${buildScenarioDetailSectionTab1('6. Day 0 \u2014 Full Detailed Analysis (Design / Max Capacity)', scenarios.day0, s, format)}
 
       ${rptPageBreakHTML(format)}
-      ${buildScenarioDetailSectionTab1('6. Day 1 \u2014 Full Detailed Analysis (Average Attendance)', scenarios.day1, s, format)}
+      ${buildScenarioDetailSectionTab1('7. Day 1 \u2014 Full Detailed Analysis (Average Attendance)', scenarios.day1, s, format)}
 
       ${rptPageBreakHTML(format)}
-      ${buildScenarioDetailSectionTab1('7. Day 2 \u2014 Full Detailed Analysis (Peak Attendance)', scenarios.day2, s, format)}
+      ${buildScenarioDetailSectionTab1('8. Day 2 \u2014 Full Detailed Analysis (Peak Attendance)', scenarios.day2, s, format)}
 
       ${rptPageBreakHTML(format)}
-      <h2>8. Assumptions &amp; Data Provenance</h2>
+      <h2>9. Assumptions &amp; Data Provenance</h2>
       <p style="font-size:11.5px;color:#666">${guidelineCount} of ${provRows.length} core inputs are still on guideline defaults \u2014 review before treating this as a final estimate.</p>
       <table class="rptTable"><tr><th>Parameter</th><th>Value Used</th><th>Source</th></tr>${provRows.join('')}</table>
 
-      <h2>9. Methodology Notes</h2>
-      <p>Reception throughput uses M/M/c (Erlang C) queueing. Vertical transport is checked two ways per lift bank: the industry-standard 5-minute handling capacity (HC5%, total-population basis) and a real-time queue check (arrival-rate basis, λ from the same peak model driving reception). Egress width follows an IBC-style occupant-load × width-factor method; an optional metric (mm/person) check is available for staircase and corridor/door sizing, rounded to 500mm modules with a 2m minimum at reception level. Full methodology is documented in the Documentation tab of the tool.</p>
+      <h2>10. Methodology Notes</h2>
+      <p>Reception throughput uses M/M/c (Erlang C) queueing. Vertical transport is checked two ways per lift bank: the industry-standard 5-minute handling capacity (HC5%, total-population basis) and a real-time queue check (arrival-rate basis, λ from the same peak model driving reception). Egress width follows an IBC-style occupant-load × width-factor method; an optional metric (mm/person) check is available for staircase and corridor/door sizing, rounded to 500mm modules with a 2m minimum at reception level. The morning simulation (section 4) tracks every person individually through reception and each lift bank over ${SIM_RUNS} random mornings; it was validated against Erlang C (reception) and theoretical lift handling capacity. Full methodology is documented in the Guide tab of the tool.</p>
 
       ${rptPageBreakHTML(format)}
       ${rptSignOff(s.preparedBy)}
@@ -1909,9 +2034,592 @@ function generateInsightsTab2(items,s,r){
   return insights;
 }
 
+/* ============================================================
+   MORNING SIMULATION — Monte Carlo, event-exact, second-stepped
+   ------------------------------------------------------------
+   Every person is simulated individually through the morning:
+     arrive (non-homogeneous Poisson, same demand curve as the
+     Daily Traffic Profile) → reception queue (single FIFO line,
+     c lanes, gamma-distributed service time) → walk to the lift
+     lobby → lift queue → board a car (practical load limit) →
+     the car is away for a load-dependent round trip time.
+   Times are continuous (no rounding to the second), so results
+   converge on Erlang C / lift capacity theory where those apply.
+   The model covers the arrival (up-peak) period only.
+============================================================ */
+const SIM_RUNS=30;
+const SIM_WHATIF_RUNS=15;
+const SIM_WALK_SEC=30;     // reception exit (or basement arrival) → lift lobby
+const SIM_DWELL_SEC=10;    // longest a car waits at the lobby for more passengers
+const SIM_WARMUP_MIN=20;
+const SIM_DRAIN_MAX_MIN=180;
+const SERVICE_VARIABILITY={
+  low:{label:'Low (CV 0.3) — card / face readers',cv:0.3},
+  typical:{label:'Typical (CV 0.5) — mixed badge + visitor',cv:0.5},
+  high:{label:'High (CV 0.8) — security screening',cv:0.8},
+  random:{label:'Fully random (CV 1.0) — matches Erlang C',cv:1.0},
+};
+
+function simGaussian(rng){ let u=0; while(u===0) u=rng(); const v=rng(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+function simPoisson(rng,mean){
+  if(mean<=0) return 0;
+  if(mean<30){ const L=Math.exp(-mean); let k=0,p=1; do{ k++; p*=rng(); }while(p>L); return k-1; }
+  return Math.max(0,Math.round(mean+Math.sqrt(mean)*simGaussian(rng)));
+}
+function simGamma(rng,shape,scale){ // Marsaglia–Tsang
+  if(shape<1){ const u=rng(); return simGamma(rng,shape+1,scale)*Math.pow(u,1/shape); }
+  const d=shape-1/3, c=1/Math.sqrt(9*d);
+  for(;;){
+    let x,v; do{ x=simGaussian(rng); v=1+c*x; }while(v<=0);
+    v=v*v*v; const u=rng();
+    if(u<1-0.0331*x*x*x*x) return d*v*scale;
+    if(Math.log(u)<0.5*x*x+d*(1-v+Math.log(v))) return d*v*scale;
+  }
+}
+function simServiceSampler(rng,meanSec,cv){
+  if(cv>=0.999) return ()=>-Math.log(1-rng())*meanSec;
+  const k=1/(cv*cv), th=meanSec/k;
+  return ()=>simGamma(rng,k,th);
+}
+// Round trip time as a function of the number of passengers on board — the CIBSE Guide D
+// up-peak structure RTT = 2·H·tv + (S+1)·ts + 2·P·tp, with exact expected stops S(P) and
+// highest reversal floor H(P), scaled so that RTT at 80% load equals the bank's RTT input.
+function simRttCurve(bank){
+  const N=Math.max(bank.floors??12,2), CC=bank.carCapacity??13;
+  const tv=(bank.floorHeight??3.6)/Math.max(bank.carSpeed??2.0,0.1), ts=bank.doorTime??8, tp=1.2;
+  const f=(P)=>{
+    let H=N; for(let i=1;i<N;i++) H-=Math.pow(i/N,P);
+    const S=N*(1-Math.pow(1-1/N,P));
+    return 2*H*tv+(S+1)*ts+2*P*tp;
+  };
+  const ref=f(CC*0.8), rttRef=Math.max(getBankRTT(bank),10);
+  const cache=[];
+  return (P)=>{ if(P<=0) return 0; if(cache[P]==null) cache[P]=rttRef*f(P)/ref; return cache[P]; };
+}
+function simLoadFactor(s){ return clamp((s.simLoadFactor??80)/100,0.4,1); }
+function simCV(s){ return (SERVICE_VARIABILITY[s.simServiceVar||'typical']||SERVICE_VARIABILITY.typical).cv; }
+
+// Build the simulation model from the same computed results the rest of Tab 01 uses.
+function buildSimModel(s,r,overrides){
+  overrides=overrides||{};
+  const eff=withGuides(s,T1_GROUPS);
+  const dp=r.dayProfile;
+  const peaks=dp.shiftCurves.map(sc=>sc.start);
+  const w0=Math.min(...peaks)-75/60, w1=Math.max(...peaks)+75/60;
+  const Tw0=Math.round(w0*3600), Tw1=Math.round(w1*3600);
+  const T0=Tw0-SIM_WARMUP_MIN*60, Tmax=Tw1+SIM_DRAIN_MAX_MIN*60;
+  const bt=dp.bins.map(b=>b.t*3600), ba=dp.bins.map(b=>b.arrival/60);
+  const step=bt.length>1?bt[1]-bt[0]:300;
+  const lam=(sec)=>{
+    if(sec<=bt[0]) return ba[0];
+    const i=Math.min(Math.floor((sec-bt[0])/step),bt.length-2);
+    const f=clamp((sec-bt[i])/step,0,1);
+    return ba[i]+(ba[i+1]-ba[i])*f;
+  };
+  const banksRaw=(s.liftBanks&&s.liftBanks.length)?s.liftBanks:[{name:'Main Passenger Bank'}];
+  const lf=simLoadFactor(s);
+  const banks=banksRaw.map((b,i)=>{
+    const extra=(overrides.extraLifts&&overrides.extraLifts[i])||0;
+    const cars=Math.max((b.passengerLifts??8)+(b.fireLifts??2)+extra,1);
+    const CC=b.carCapacity??13;
+    let feed='all', share=1;
+    if(b.popMode==='carbike') feed='carbike';
+    else if(b.popMode==='custom') share=Math.min((b.customPop??1000)/Math.max(r.designPopulation*r.attendanceRate/100,1),1);
+    else share=(b.popPct??100)/100;
+    return {name:b.name||('Bank '+(i+1)),cars,Pmax:Math.max(1,Math.floor(CC*lf+1e-9)),rtt:simRttCurve(b),feed,share};
+  });
+  return {T0,Tw0,Tw1,Tmax,lam,
+    bypassFrac:r.bypassFraction, anyBypass:r.anyBypass,
+    rec:{c:Math.max(1,Math.round(eff.lanes)+(overrides.extraLanes||0)), meanSec:60/Math.max(eff.serviceRate,0.1), cv:simCV(s), lingerSec:eff.lingerTime},
+    banks};
+}
+
+function SimHeap(){ this.a=[]; }
+SimHeap.prototype.push=function(x){ const a=this.a; a.push(x); let i=a.length-1; while(i>0){ const p=(i-1)>>1; if(a[p]<=a[i]) break; [a[p],a[i]]=[a[i],a[p]]; i=p; } };
+SimHeap.prototype.peek=function(){ return this.a[0]; };
+SimHeap.prototype.pop=function(){ const a=this.a, top=a[0], last=a.pop(); if(a.length){ a[0]=last; let i=0; for(;;){ const l=2*i+1, r=l+1; let m=i; if(l<a.length&&a[l]<a[m]) m=l; if(r<a.length&&a[r]<a[m]) m=r; if(m===i) break; [a[m],a[i]]=[a[i],a[m]]; i=m; } } return top; };
+SimHeap.prototype.size=function(){ return this.a.length; };
+
+function runSimOnce(M,seed,record){
+  const rng=mulberry32(seed*7919+17);
+  const svc=simServiceSampler(rng,M.rec.meanSec,M.rec.cv);
+  const n=M.Tmax-M.T0+2;
+  const idx=(tm)=>Math.min(Math.max(Math.floor(tm)-M.T0,0),n-1);
+  const dArr=new Int32Array(n), dStart=new Int32Array(n), dEnd=new Int32Array(n), dGone=new Int32Array(n);
+  const lanes=new Float64Array(M.rec.c).fill(-1e12);
+  const rq=[]; let rqHead=0;
+  const recWaits=[], recWaitAt=[];
+  const B=M.banks.length;
+  const banks=M.banks.map(b=>({cfg:b, heap:new SimHeap(), q:[], qh:0,
+    cars:Array.from({length:b.cars},()=>({avail:M.T0, loading:false, loadStart:0, load:0, lastBoard:0})),
+    qlen:new Int32Array(n), waits:[], waitAt:[], trips:record?Array.from({length:b.cars},()=>[]):null}));
+  // Share-based banks: each person uses the bank with probability = its share of headcount,
+  // joining after reception (or straight from arrival if they bypass reception).
+  // Car + two-wheeler banks are fed separately at arrival (basement shuttle).
+  const route=(tm)=>{
+    for(const bk of banks) if(bk.cfg.feed!=='carbike' && rng()<bk.cfg.share) bk.heap.push(tm+SIM_WALK_SEC);
+  };
+  let endT=M.Tmax;
+  for(let t=M.T0;t<M.Tmax;t++){
+    const t1=t+1;
+    // 1 · arrivals in [t, t+1)
+    if(t<M.Tw1){
+      const k=simPoisson(rng,M.lam(t));
+      for(let j=0;j<k;j++){
+        const ta=t+rng(), cb=rng()<M.bypassFrac, byp=cb&&M.anyBypass;
+        if(!byp){ rq.push(ta); rq.push(cb?1:0); dArr[idx(ta)]++; }
+        else route(ta);
+        if(cb) for(const bk of banks) if(bk.cfg.feed==='carbike') bk.heap.push(ta+SIM_WALK_SEC);
+      }
+    }
+    // 2 · reception — exact FIFO multi-lane service
+    for(;;){
+      if(rqHead>=rq.length) break;
+      const ta=rq[rqHead]; if(ta>=t1) break;
+      let li=0; for(let i=1;i<lanes.length;i++) if(lanes[i]<lanes[li]) li=i;
+      if(lanes[li]>=t1) break;
+      const start=Math.max(lanes[li],ta), end=start+svc();
+      lanes[li]=end;
+      const cb=rq[rqHead+1]===1; rqHead+=2;
+      dStart[idx(start)]++; dEnd[idx(end)]++; dGone[idx(end+M.rec.lingerSec)]++;
+      if(ta>=M.Tw0){ recWaits.push(start-ta); recWaitAt.push(ta); }
+      route(end);
+    }
+    // 3 · lift banks — joins, then car loading / dispatch
+    for(const bk of banks){
+      while(bk.heap.size() && bk.heap.peek()<t1) bk.q.push(bk.heap.pop());
+      const P=bk.cfg.Pmax;
+      for(;;){
+        let car=bk.cars.find(c=>c.loading);
+        if(!car){
+          if(bk.qh>=bk.q.length) break;
+          let best=null; for(const c of bk.cars) if(!best||c.avail<best.avail) best=c;
+          const openAt=Math.max(best.avail,bk.q[bk.qh]);
+          if(openAt>=t1) break;
+          car=best; car.loading=true; car.loadStart=openAt; car.load=0; car.lastBoard=openAt;
+        }
+        while(car.load<P && bk.qh<bk.q.length){
+          const tj=bk.q[bk.qh];
+          if(tj>=t1 || tj>car.loadStart+SIM_DWELL_SEC) break;
+          const tb=Math.max(tj,car.loadStart);
+          if(tj>=M.Tw0){ bk.waits.push(tb-tj); bk.waitAt.push(tj); }
+          car.load++; car.lastBoard=tb; bk.qh++;
+        }
+        let depart=null;
+        if(car.load>=P) depart=car.lastBoard;
+        else if(car.loadStart+SIM_DWELL_SEC<t1) depart=car.loadStart+SIM_DWELL_SEC;
+        if(depart==null) break;
+        const rtt=bk.cfg.rtt(car.load);
+        if(bk.trips) bk.trips[bk.cars.indexOf(car)].push([depart,rtt,car.load]);
+        car.avail=depart+rtt; car.loading=false; car.load=0;
+      }
+      bk.qlen[t-M.T0]=bk.q.length-bk.qh;
+    }
+    // 4 · stop once arrivals are over and every queue has drained
+    if(t>=M.Tw1 && rqHead>=rq.length && banks.every(bk=>bk.qh>=bk.q.length && !bk.heap.size() && !bk.cars.some(c=>c.loading))){
+      let lastLane=0; for(const v of lanes) lastLane=Math.max(lastLane,v);
+      if(lastLane<t1){ endT=t1; break; }
+    }
+  }
+  // reception per-second series from the event counts
+  const nUsed=endT-M.T0+1;
+  const recQ=new Int32Array(nUsed), inSvc=new Int32Array(nUsed), linger=new Int32Array(nUsed);
+  let cA=0,cS=0,cE=0,cG=0;
+  for(let i=0;i<nUsed;i++){ cA+=dArr[i]; cS+=dStart[i]; cE+=dEnd[i]; cG+=dGone[i]; recQ[i]=cA-cS; inSvc[i]=cS-cE; linger[i]=cE-cG; }
+  return {endT, recQ, inSvc, linger, recWaits, recWaitAt,
+    banks:banks.map(bk=>({qlen:bk.qlen.subarray(0,nUsed), waits:bk.waits, waitAt:bk.waitAt, trips:bk.trips}))};
+}
+
+function simPct(arr,p){ if(!arr.length) return 0; const a=Float64Array.from(arr).sort(); const i=(a.length-1)*p, lo=Math.floor(i), hi=Math.ceil(i); return a[lo]+(a[hi]-a[lo])*(i-lo); }
+function simBand(vals){ const v=vals.filter(x=>x!=null&&isFinite(x)); return v.length?{p10:simPct(v,0.1),p50:simPct(v,0.5),p90:simPct(v,0.9)}:{p10:null,p50:null,p90:null}; }
+
+// Summarise one resource (reception or a lift bank) for one run.
+function simResourceRun(M,run,qSeries,waits,waitAt,threshold,displayEnd){
+  const from=M.Tw0-M.T0, to=Math.min(displayEnd-M.T0,qSeries.length-1);
+  let peak=0, peakAt=M.Tw0, bStart=null, bEnd=null, bMin=0;
+  for(let i=from;i<=to;i++){ const q=qSeries[i]; if(q>peak){ peak=q; peakAt=i+M.T0; } }
+  // Backlog: minutes in which the queue averages more than one car-load (lifts) or one person per lane (reception).
+  for(let m=from;m+60<=to+1;m+=60){
+    let sum=0; for(let k=m;k<m+60;k++) sum+=qSeries[k];
+    if(sum/60>threshold){ if(bStart==null) bStart=m+M.T0; bEnd=m+60+M.T0; bMin++; }
+  }
+  // Wait statistics are taken over the busiest hour at this resource (most people joining
+  // the queue in any 60-minute window) — the basis lift and queue standards use — so quiet
+  // shoulders before and after the peak do not dilute them.
+  let hStart=M.Tw0;
+  if(waitAt.length){
+    const nm=Math.ceil((displayEnd-M.Tw0)/60)+1, cnt=new Int32Array(nm);
+    for(const ta of waitAt){ const m=Math.floor((ta-M.Tw0)/60); if(m>=0&&m<nm) cnt[m]++; }
+    let best=-1, run=0;
+    for(let m=0;m<nm;m++){ run+=cnt[m]; if(m>=60) run-=cnt[m-60]; if(run>best){ best=run; hStart=M.Tw0+Math.max(m-59,0)*60; } }
+  }
+  const hw=[]; for(let k=0;k<waits.length;k++){ const ta=waitAt[k]; if(ta>=hStart && ta<hStart+3600) hw.push(waits[k]); }
+  const mean=hw.length?hw.reduce((x,y)=>x+y,0)/hw.length:0;
+  const over60=hw.length?hw.filter(w=>w>60).length/hw.length:0;
+  return {peak, peakAt, mean, p95:simPct(hw,0.95), over60, bStart, bEnd, bMin, count:hw.length, hourStart:hStart};
+}
+function simMinuteSeries(M,qSeries,displayEnd){
+  const out=[];
+  for(let m=M.Tw0;m<displayEnd;m+=60){
+    let sum=0,c=0; for(let t=m;t<m+60;t++){ const i=t-M.T0; if(i<qSeries.length){ sum+=qSeries[i]; c++; } }
+    out.push(c?sum/c:0);
+  }
+  return out;
+}
+function simWaitByMinute(M,waits,waitAt,displayEnd){
+  const nm=Math.ceil((displayEnd-M.Tw0)/60), sum=new Float64Array(nm), cnt=new Int32Array(nm);
+  for(let i=0;i<waits.length;i++){ const m=Math.floor((waitAt[i]-M.Tw0)/60); if(m>=0&&m<nm){ sum[m]+=waits[i]; cnt[m]++; } }
+  return Array.from(sum,(v,i)=>cnt[i]>=3?v/cnt[i]:null);
+}
+
+const SIM_CACHE=new Map();
+function simCacheKey(s,overrides,runs){ return JSON.stringify([s,overrides||{},runs]); }
+function simulateMorning(s,overrides,runs,record){
+  runs=runs||SIM_RUNS;
+  const key=simCacheKey(s,overrides,runs)+(record?'R':'');
+  if(SIM_CACHE.has(key)) return SIM_CACHE.get(key);
+  const r=computeTab1(s);
+  const M=buildSimModel(s,r,overrides);
+  const results=[];
+  for(let k=0;k<runs;k++) results.push(runSimOnce(M,k+1,false));
+  const displayEnd=Math.min(Math.max(M.Tw1,...results.map(x=>x.endT)),M.Tmax);
+  const minutes=[]; for(let m=M.Tw0;m<displayEnd;m+=60) minutes.push(m);
+  const recThreshold=M.rec.c;
+  const resources=[];
+  const mk=(name,kind,getQ,getW,getWA,threshold,extra)=>{
+    const perRun=results.map(x=>simResourceRun(M,x,getQ(x),getW(x),getWA(x),threshold,displayEnd));
+    const qMin=results.map(x=>simMinuteSeries(M,getQ(x),displayEnd));
+    const wMin=results.map(x=>simWaitByMinute(M,getW(x),getWA(x),displayEnd));
+    const band=(rows)=>{ const out={p10:[],p50:[],p90:[]}; for(let i=0;i<minutes.length;i++){ const b=simBand(rows.map(rw=>rw[i])); out.p10.push(b.p10); out.p50.push(b.p50); out.p90.push(b.p90); } return out; };
+    const withBacklog=perRun.filter(p=>p.bStart!=null);
+    const backlog = withBacklog.length>=runs/2 ? {start:simPct(withBacklog.map(p=>p.bStart),0.5), end:simPct(withBacklog.map(p=>p.bEnd),0.5), minutes:simPct(perRun.map(p=>p.bMin),0.5), share:withBacklog.length/runs} : {start:null,end:null,minutes:0,share:withBacklog.length/runs};
+    resources.push(Object.assign({name,kind,threshold,
+      peak:simBand(perRun.map(p=>p.peak)), mean:simBand(perRun.map(p=>p.mean)), p95:simBand(perRun.map(p=>p.p95)), over60:simBand(perRun.map(p=>p.over60)),
+      peakAt:simPct(perRun.map(p=>p.peakAt),0.5), hourStart:simPct(perRun.map(p=>p.hourStart),0.5), backlog, queue:band(qMin), wait:band(wMin)},extra||{}));
+  };
+  mk('Reception / turnstiles','reception',x=>x.recQ,x=>x.recWaits,x=>x.recWaitAt,recThreshold,{lanes:M.rec.c});
+  M.banks.forEach((b,i)=>mk(b.name,'lift',x=>x.banks[i].qlen,x=>x.banks[i].waits,x=>x.banks[i].waitAt,b.Pmax,{cars:b.cars,Pmax:b.Pmax}));
+  // Representative morning for the live view: the run whose reception peak is the median one.
+  let rep=null;
+  if(record){
+    const order=results.map((x,i)=>({i,pk:simResourceRun(M,x,x.recQ,x.recWaits,x.recWaitAt,recThreshold,displayEnd).peak})).sort((a,b)=>a.pk-b.pk);
+    const pick=order[Math.floor(order.length/2)].i;
+    rep=runSimOnce(M,pick+1,true);
+  }
+  const out={M,runs,minutes,displayEnd,resources,rep,lobby:simBand(results.map(x=>{ let pk=0; for(let i=M.Tw0-M.T0;i<x.recQ.length;i++){ const v=x.recQ[i]+x.inSvc[i]+x.linger[i]; if(v>pk) pk=v; } return pk; }))};
+  if(SIM_CACHE.size>8) SIM_CACHE.delete(SIM_CACHE.keys().next().value);
+  SIM_CACHE.set(key,out);
+  return out;
+}
+// Grade (busiest hour): reception on the 95th-percentile wait; lifts on average waiting time (CIBSE-style
+// up-peak AWT) plus a 95th-percentile guard so a long tail of waiting people cannot rate as good.
+function simGrade(res){
+  if(res.kind==='reception'){ const w=res.p95.p50; return w<=60?'green':w<=120?'amber':'red'; }
+  const a=res.mean.p50, w95=res.p95.p50;
+  return (a<=30&&w95<=90)?'green':(a<=60&&w95<=180)?'amber':'red';
+}
+function fmtWait(sec){
+  if(sec==null||!isFinite(sec)) return '—';
+  if(sec<60) return Math.round(sec)+' s';
+  const m=Math.floor(sec/60), s2=Math.round(sec-m*60);
+  return m+'m '+String(s2).padStart(2,'0')+'s';
+}
+function fmtClockSec(sec){ return formatClock(sec/3600); }
+
+/* ============================================================
+   MORNING SIMULATION — visuals
+   Live view (animated representative morning), queue and wait
+   timelines with 10–90% bands, per-resource verdicts and
+   automatic what-ifs.
+============================================================ */
+const SIM_COLORS=['#3b5bdb','#e8913a','#8b6fd6','#2f9e6a','#d64545'];
+const SIM_NS='http://www.w3.org/2000/svg';
+
+function drawSimLines(svgEl,{minutes,series,width=null,height=220,yFmt=v=>fmt(v,0),playheadId=null,yTitle='',timeAxis=false}){
+  width=width||Math.max(Math.round(svgEl.getBoundingClientRect?svgEl.getBoundingClientRect().width:0),320)||620;
+  const pad={l:46,r:12,t:12,b:26}, iw=width-pad.l-pad.r, ih=height-pad.t-pad.b;
+  const n=minutes.length; if(!n){ svgEl.innerHTML=''; return; }
+  let yMax=0; series.forEach(sr=>sr.p90.forEach(v=>{ if(v!=null&&v>yMax) yMax=v; }));
+  yMax=Math.max(yMax*1.12,1);
+  const nice=(v)=>{ const p=Math.pow(10,Math.floor(Math.log10(v))); const f=v/p; return (f<=1?1:f<=2?2:f<=5?5:10)*p; };
+  const TIME_STEPS=[5,10,15,30,60,120,180,300,600,900,1200,1800,3600];
+  const stepY=timeAxis ? (TIME_STEPS.find(v=>v>=yMax/4)||3600) : nice(yMax/4);
+  yMax=Math.ceil(yMax/stepY)*stepY;
+  const x=(i)=>pad.l+(n<=1?0:i/(n-1))*iw, y=(v)=>pad.t+ih-(v/yMax)*ih;
+  const font='font-family="Inter,-apple-system,Segoe UI,sans-serif"';
+  let h='';
+  for(let v=0;v<=yMax+1e-9;v+=stepY){
+    h+=`<line x1="${pad.l}" x2="${width-pad.r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#f0f1f4"/>`;
+    h+=`<text x="${pad.l-6}" y="${(y(v)+3).toFixed(1)}" font-size="9.5" text-anchor="end" fill="#9ca3af" ${font}>${yFmt(v)}</text>`;
+  }
+  const t0=minutes[0];
+  const firstTick=Math.ceil(t0/1800)*1800;
+  for(let t=firstTick;t<=minutes[n-1];t+=1800){
+    const i=(t-t0)/60;
+    h+=`<text x="${x(i).toFixed(1)}" y="${height-8}" font-size="9.5" text-anchor="middle" fill="#9ca3af" ${font}>${fmtClockSec(t)}</text>`;
+  }
+  series.forEach(sr=>{
+    let band='', top=[], bot=[];
+    for(let i=0;i<n;i++){ if(sr.p90[i]!=null){ top.push(`${x(i).toFixed(1)},${y(sr.p90[i]).toFixed(1)}`); bot.unshift(`${x(i).toFixed(1)},${y(sr.p10[i]).toFixed(1)}`); } }
+    if(top.length>1) band=`<polygon points="${top.join(' ')} ${bot.join(' ')}" fill="${sr.color}" opacity="0.13"/>`;
+    let d='', pen=false;
+    for(let i=0;i<n;i++){ const v=sr.p50[i]; if(v==null){ pen=false; continue; } d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)+' '; pen=true; }
+    h+=band+`<path d="${d}" stroke="${sr.color}" stroke-width="2" fill="none" stroke-linejoin="round"/>`;
+  });
+  h+=`<line x1="${pad.l}" x2="${width-pad.r}" y1="${pad.t+ih}" y2="${pad.t+ih}" stroke="#e5e7eb"/>`;
+  if(yTitle) h+=`<text x="${pad.l}" y="${pad.t-2}" font-size="9.5" fill="#9ca3af" ${font}>${yTitle}</text>`;
+  if(playheadId) h+=`<line id="${playheadId}" class="simPlayhead" x1="-10" x2="-10" y1="${pad.t}" y2="${pad.t+ih}" stroke="#111827" stroke-width="1" stroke-dasharray="3 3" data-x0="${pad.l}" data-iw="${iw}" data-n="${n}" data-t0="${t0}"/>`;
+  svgEl.setAttribute('viewBox',`0 0 ${width} ${height}`);
+  svgEl.innerHTML=h;
+}
+function moveSimPlayheads(sec){
+  document.querySelectorAll('.simPlayhead').forEach(l=>{
+    const x0=+l.dataset.x0, iw=+l.dataset.iw, n=+l.dataset.n, t0=+l.dataset.t0;
+    const xi=x0+((sec-t0)/60)/Math.max(n-1,1)*iw;
+    l.setAttribute('x1',xi); l.setAttribute('x2',xi);
+  });
+}
+
+/* ---------- live view: one representative morning, animated ---------- */
+function simCarState(trips,sec){
+  for(let i=trips.length-1;i>=0;i--){
+    const [d,rtt,load]=trips[i];
+    if(sec>=d && sec<d+rtt){ const ph=(sec-d)/rtt; return {h:ph<0.5?ph*2:2-ph*2, load:ph<0.5?Math.round(load*(1-ph*2)):0, up:ph<0.5}; }
+    if(d<=sec) break;
+  }
+  return {h:0,load:0,up:false};
+}
+function drawSimLive(svgEl,sim,sec){
+  const M=sim.M, rep=sim.rep; if(!rep) return;
+  const i=clamp(Math.floor(sec)-M.T0,0,rep.recQ.length-1);
+  const B=M.banks.length, W=640, rowH=118, H=Math.max(200,34+B*rowH);
+  const font='font-family="Inter,-apple-system,Segoe UI,sans-serif"';
+  const lbl=(x,y,t,anchor='start',col='#6b7280',sz=11,w=400)=>`<text x="${x}" y="${y}" font-size="${sz}" font-weight="${w}" text-anchor="${anchor}" fill="${col}" ${font}>${t}</text>`;
+  const dots=(x0,y0,cols,rows,count,col,gap=8.5)=>{
+    let o=''; const cap=cols*rows, nn=Math.min(count,cap);
+    for(let k=0;k<nn;k++){ const cx=x0+(k%cols)*gap, cy=y0+Math.floor(k/cols)*gap; o+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3" fill="${col}"/>`; }
+    return {svg:o, overflow:count-nn};
+  };
+  let h='';
+  // reception queue zone
+  const qN=rep.recQ[i], sN=rep.inSvc[i], lN=rep.linger[i];
+  const recRes=sim.resources[0];
+  const busy=qN>recRes.threshold;
+  h+=`<rect x="8" y="26" width="236" height="${H-34}" rx="10" fill="#f7f8fa"/>`;
+  h+=lbl(18,44,'Reception queue','start','#374151',11.5,600);
+  h+=lbl(234,44,qN+' waiting','end',busy?'#d64545':'#6b7280',11.5,busy?600:400);
+  const qd=dots(22,62,24,Math.floor((H-80)/8.5),qN,'#3b5bdb');
+  h+=qd.svg; if(qd.overflow>0) h+=lbl(234,H-14,'+'+qd.overflow+' more','end','#d64545',11,600);
+  // lanes
+  const c=M.rec.c, laneGap=Math.min(16,(H-70)/c);
+  h+=lbl(262,44,'Lanes','middle','#374151',11.5,600);
+  for(let k=0;k<c;k++){ const y=58+k*laneGap; h+=`<rect x="254" y="${y.toFixed(1)}" width="16" height="${Math.max(laneGap-4,4).toFixed(1)}" rx="2" fill="${k<sN?'#3b5bdb':'#e5e7eb'}"/>`; }
+  // lobby (post-clearance linger)
+  h+=`<rect x="282" y="26" width="120" height="${H-34}" rx="10" fill="#f7f8fa"/>`;
+  h+=lbl(292,44,'Lobby','start','#374151',11.5,600);
+  h+=lbl(392,44,String(lN),'end');
+  const ld=dots(296,62,12,Math.floor((H-80)/8.5),lN,'#9ca3af');
+  h+=ld.svg; if(ld.overflow>0) h+=lbl(392,H-14,'+'+ld.overflow,'end','#6b7280');
+  // lift banks
+  M.banks.forEach((b,bi)=>{
+    const y0=26+bi*rowH, rb=rep.banks[bi], q=rb.qlen[Math.min(i,rb.qlen.length-1)];
+    const res=sim.resources[bi+1];
+    const over=q>res.threshold;
+    h+=`<rect x="412" y="${y0}" width="220" height="${rowH-8}" rx="10" fill="#f7f8fa"/>`;
+    h+=lbl(422,y0+18,escapeHtml(b.name.length>22?b.name.slice(0,21)+'…':b.name),'start','#374151',11.5,600);
+    h+=lbl(622,y0+18,q+' waiting','end',over?'#d64545':'#6b7280',11.5,over?600:400);
+    const bd=dots(424,y0+34,10,Math.floor((rowH-48)/8.5),q,'#e8913a');
+    h+=bd.svg; if(bd.overflow>0) h+=lbl(500,y0+rowH-14,'+'+bd.overflow,'middle','#d64545',11,600);
+    // shafts
+    const sx0=516, sw=Math.min(14,104/b.cars), shaftH=rowH-34;
+    for(let k=0;k<b.cars;k++){
+      const st=simCarState(rb.trips[k],sec);
+      const x=sx0+k*(104/b.cars);
+      h+=`<rect x="${x.toFixed(1)}" y="${y0+26}" width="${(sw-3).toFixed(1)}" height="${shaftH}" rx="2" fill="#eef0f3"/>`;
+      const cy=y0+26+shaftH-12-st.h*(shaftH-12);
+      const fill=st.load>0?'#e8913a':'#c5ccd6';
+      h+=`<rect x="${x.toFixed(1)}" y="${cy.toFixed(1)}" width="${(sw-3).toFixed(1)}" height="12" rx="2" fill="${fill}"/>`;
+    }
+  });
+  h+=lbl(8,16,'Live view · one representative morning','start','#9ca3af',11);
+  h+=lbl(632,16,fmtClockSec(sec),'end','#111827',13,600);
+  svgEl.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svgEl.innerHTML=h;
+}
+
+/* ---------- the card ---------- */
+let SIM_TOKEN=0, SIM_PLAY=null;
+function simPlaceholderHTML(){
+  return `<div class="card simCard" id="simCard"><div class="simHead"><h4>Morning peak simulation</h4><span class="byline">Running ${SIM_RUNS} simulated mornings…</span></div><div class="simLoading"></div></div>`;
+}
+function scheduleSimRender(){
+  const token=++SIM_TOKEN;
+  if(SIM_PLAY){ cancelAnimationFrame(SIM_PLAY.raf); SIM_PLAY=null; }
+  if(SIM_CACHE.has(simCacheKey(T1_STATE,null,SIM_RUNS)+'R')){ renderSimCard(token); return; }
+  setTimeout(()=>{ if(token!==SIM_TOKEN) return; renderSimCard(token); },220);
+}
+function simControlsHTML(s){
+  const lf=s.simLoadFactor??80, sv=s.simServiceVar||'typical';
+  return `<div class="simControls">
+    <label>Turnstile variability<select id="simServiceVar">${Object.entries(SERVICE_VARIABILITY).map(([k,v])=>`<option value="${k}" ${k===sv?'selected':''}>${v.label}</option>`).join('')}</select></label>
+    <label>Practical car loading<select id="simLoadFactor">${[60,70,80,90,100].map(v=>`<option value="${v}" ${v===lf?'selected':''}>${v}% of rated capacity${v===80?' (standard)':''}</option>`).join('')}</select></label>
+  </div>`;
+}
+function simTileHTML(res,i){
+  const g=simGrade(res);
+  const verdict={green:'Good',amber:'Marginal',red:'Poor'}[g];
+  const color=i===0?SIM_COLORS[0]:SIM_COLORS[i%SIM_COLORS.length];
+  const key = res.kind==='reception'
+    ? `<div class="simBig">${fmtWait(res.p95.p50)}</div><div class="simSmall">95% wait less than this in the busiest hour (${fmtClockSec(res.hourStart)}–${fmtClockSec(res.hourStart+3600)})</div>`
+    : `<div class="simBig">${fmtWait(res.mean.p50)}</div><div class="simSmall">average wait in the busiest hour (${fmtClockSec(res.hourStart)}–${fmtClockSec(res.hourStart+3600)})</div>`;
+  const backlog = res.backlog.start!=null
+    ? `${fmtClockSec(res.backlog.start)} – ${fmtClockSec(res.backlog.end)} <span class="muted">(${Math.round(res.backlog.minutes)} min)</span>`
+    : `<span class="muted">none</span>`;
+  return `<div class="simTile">
+    <div class="simTileHead"><span class="simSwatch" style="background:${color}"></span><b>${escapeHtml(res.name)}</b><span class="badge ${g}">${verdict}</span></div>
+    ${key}
+    <table class="simMini">
+      <tr><td>Longest queue</td><td>${fmt(res.peak.p50,0)} people <span class="muted">(${fmt(res.peak.p10,0)}–${fmt(res.peak.p90,0)})</span></td></tr>
+      <tr><td>${res.kind==='reception'?'Average wait':'95% wait under'}</td><td>${res.kind==='reception'?fmtWait(res.mean.p50):fmtWait(res.p95.p50)}</td></tr>
+      <tr><td>Waiting over 1 min</td><td>${fmt(res.over60.p50*100,0)}% of people</td></tr>
+      <tr><td>Backlog window</td><td>${backlog}</td></tr>
+    </table>
+  </div>`;
+}
+function renderSimCard(token){
+  const card=document.getElementById('simCard'); if(!card) return;
+  const s=T1_STATE;
+  let sim;
+  try{ sim=simulateMorning(s,null,SIM_RUNS,true); }
+  catch(err){ card.innerHTML=`<div class="simHead"><h4>Morning peak simulation</h4></div><div class="callout red">The simulation could not run with these inputs: ${escapeHtml(err.message)}</div>`; return; }
+  if(token!==SIM_TOKEN) return;
+  const M=sim.M;
+  const series=sim.resources.map((res,i)=>({name:res.name,color:SIM_COLORS[i%SIM_COLORS.length],p10:res.queue.p10,p50:res.queue.p50,p90:res.queue.p90}));
+  const wseries=sim.resources.map((res,i)=>({name:res.name,color:SIM_COLORS[i%SIM_COLORS.length],p10:res.wait.p10,p50:res.wait.p50,p90:res.wait.p90}));
+  const legend=`<div class="chartLegend">${sim.resources.map((res,i)=>`<span><i style="background:${SIM_COLORS[i%SIM_COLORS.length]}"></i>${escapeHtml(res.name)}</span>`).join('')}<span class="muted">Line = typical morning · shading = 8 in 10 mornings</span></div>`;
+  const peakRes=sim.resources.reduce((a,b)=>(simGrade(b)==='red'&&simGrade(a)!=='red')||(b.peak.p50>a.peak.p50&&simGrade(b)===simGrade(a))?b:a);
+  const startSec=Math.round(peakRes.peakAt||M.Tw0);
+  card.innerHTML=`
+    <div class="simHead"><h4>Morning peak simulation</h4><span class="byline">${SIM_RUNS} simulated mornings · every person tracked second by second</span></div>
+    ${simControlsHTML(s)}
+    <div class="simLiveWrap">
+      <svg id="simLive" class="simLive"></svg>
+      <div class="simPlayer">
+        <button type="button" id="simPlayBtn" class="simPlayBtn" aria-label="Play">▶</button>
+        <input type="range" id="simScrub" min="${M.Tw0}" max="${sim.displayEnd}" step="5" value="${startSec}">
+        <select id="simSpeed" aria-label="Playback speed"><option value="60">1 min / s</option><option value="120" selected>2 min / s</option><option value="300">5 min / s</option></select>
+      </div>
+    </div>
+    <div class="simTiles">${sim.resources.map(simTileHTML).join('')}</div>
+    ${legend}
+    <div class="simCharts">
+      <div><div class="simChartTitle">How many people are queuing</div><svg id="simQueueSvg" class="simChart"></svg></div>
+      <div><div class="simChartTitle">How long people wait, by the time they join the queue</div><svg id="simWaitSvg" class="simChart"></svg></div>
+    </div>
+    <div id="simWhatIf" class="simWhatIf"><div class="muted">Testing what would help…</div></div>
+    <p class="note simNote">Each morning draws random arrivals from the Daily Traffic Profile above, random turnstile service times (variability: ${escapeHtml(SERVICE_VARIABILITY[s.simServiceVar||'typical'].label.split(' — ')[0])}), and dispatches lifts with a load-dependent round trip (cars leave when ${fmt(simLoadFactor(s)*100,0)}% full or after ${SIM_DWELL_SEC} s). Covers the arrival period only. See Guide section 14 for method and accuracy.</p>`;
+
+  drawSimLines(document.getElementById('simQueueSvg'),{minutes:sim.minutes,series,height:210,yTitle:'people',playheadId:'simPH1'});
+  drawSimLines(document.getElementById('simWaitSvg'),{minutes:sim.minutes,series:wseries,height:210,timeAxis:true,yFmt:v=>v>=60?fmt(v/60,v%60?1:0)+' min':fmt(v,0)+' s',yTitle:'wait',playheadId:'simPH2'});
+
+  const live=document.getElementById('simLive'), scrub=document.getElementById('simScrub'), btn=document.getElementById('simPlayBtn'), speed=document.getElementById('simSpeed');
+  const show=(sec)=>{ drawSimLive(live,sim,sec); moveSimPlayheads(sec); };
+  show(startSec);
+  scrub.addEventListener('input',()=>{ stop(); show(+scrub.value); });
+  const stop=()=>{ if(SIM_PLAY){ cancelAnimationFrame(SIM_PLAY.raf); SIM_PLAY=null; } btn.textContent='▶'; btn.setAttribute('aria-label','Play'); };
+  btn.addEventListener('click',()=>{
+    if(SIM_PLAY){ stop(); return; }
+    if(+scrub.value>=sim.displayEnd-5) scrub.value=M.Tw0;
+    btn.textContent='❚❚'; btn.setAttribute('aria-label','Pause');
+    let last=performance.now(), acc=0, pos=+scrub.value;
+    const tick=(now)=>{
+      const dt=Math.min((now-last)/1000,0.25); last=now;
+      pos+=dt*(+speed.value);
+      let v=pos;
+      if(v>=sim.displayEnd){ v=sim.displayEnd; scrub.value=v; show(v); stop(); return; }
+      scrub.value=v; acc+=dt;
+      if(acc>=1/30){ show(v); acc=0; }
+      SIM_PLAY.raf=requestAnimationFrame(tick);
+    };
+    SIM_PLAY={raf:requestAnimationFrame(tick)};
+  });
+  document.getElementById('simServiceVar').addEventListener('change',e=>{ T1_STATE.simServiceVar=e.target.value; scheduleSimRender(); });
+  document.getElementById('simLoadFactor').addEventListener('change',e=>{ T1_STATE.simLoadFactor=+e.target.value; scheduleSimRender(); });
+
+  // what-ifs run after the main view is on screen
+  setTimeout(()=>{ if(token!==SIM_TOKEN) return; renderSimWhatIf(sim,token); },30);
+}
+function simWhatIfs(sim){
+  const s=T1_STATE, out=[];
+  const banks=(s.liftBanks&&s.liftBanks.length)?s.liftBanks:[{}];
+  sim.resources.forEach((res,i)=>{
+    const g=simGrade(res); if(g==='green') return;
+    const isRec=res.kind==='reception';
+    const ov=(k)=> isRec ? {extraLanes:k} : {extraLifts:banks.map((_,bi)=>bi===i-1?k:0)};
+    const metric = isRec ? (x)=>x.p95.p50 : (x)=>x.mean.p50;
+    const one=simulateMorning(s,ov(1),SIM_WHATIF_RUNS,false).resources[i];
+    // Smallest addition that reaches "Good": doubling + bisection with 8 runs, then confirmed with more runs.
+    const okAt=(k,runs)=>simGrade(simulateMorning(s,ov(k),runs,false).resources[i])==='green';
+    const cap=40;
+    let lo=0, hi=1;
+    while(hi<cap && !okAt(hi,8)){ lo=hi; hi=Math.min(hi*2,cap); }
+    let need=null;
+    if(okAt(hi,8)){
+      while(hi-lo>1){ const mid=(lo+hi)>>1; if(okAt(mid,8)) hi=mid; else lo=mid; }
+      while(hi<=cap && !okAt(hi,SIM_WHATIF_RUNS)) hi++;
+      if(hi<=cap) need={k:hi, res:simulateMorning(s,ov(hi),SIM_WHATIF_RUNS,false).resources[i]};
+    }
+    const unit=isRec?'lane':'lift';
+    const base=isRec?res.lanes:res.cars;
+    out.push({res, kind:res.kind, label:isRec?'95% wait':'average wait',
+      one:{change:'Add 1 '+unit+(isRec?'':' to '+res.name), before:metric(res), after:metric(one), grade:simGrade(one), peakBefore:res.peak.p50, peakAfter:one.peak.p50},
+      need: need ? {change:'To reach “Good”: '+(base+need.k)+' '+unit+'s'+(isRec?'':' in '+res.name)+' (+'+need.k+')', after:metric(need.res), peakAfter:need.res.peak.p50}
+                 : {change:'Adding '+unit+'s alone does not reach “Good” (tested up to +'+cap+')'}});
+  });
+  return out;
+}
+
+function renderSimWhatIf(sim,token){
+  const el=document.getElementById('simWhatIf'); if(!el) return;
+  let items;
+  try{ items=simWhatIfs(sim); }catch(e){ el.innerHTML=''; return; }
+  if(token!==SIM_TOKEN) return;
+  if(!items.length){ el.innerHTML=`<div class="simWhatIfRow"><span class="badge green">Good</span> Every queue clears quickly in a typical morning — no change needed.</div>`; return; }
+  el.innerHTML=`<div class="simChartTitle">What would help</div>`+items.map(it=>`
+    <div class="simWhatIfRow">
+      <b>${escapeHtml(it.one.change)}</b>
+      <span>${it.label} ${fmtWait(it.one.before)} → <b>${fmtWait(it.one.after)}</b> · longest queue ${fmt(it.one.peakBefore,0)} → ${fmt(it.one.peakAfter,0)}</span>
+      <span class="badge ${it.one.grade}">${{green:'Good',amber:'Marginal',red:'Still poor'}[it.one.grade]}</span>
+    </div>
+    <div class="simWhatIfRow">
+      <b>${escapeHtml(it.need.change)}</b>
+      ${it.need.after!=null?`<span>${it.label} <b>${fmtWait(it.need.after)}</b> · longest queue ${fmt(it.need.peakAfter,0)}</span><span class="badge green">Good</span>`:''}
+    </div>`).join('')+(items.some(it=>it.kind==='lift')?`<p class="note" style="margin-top:8px">Added lifts use the same car size and round trip time. A much larger bank may need splitting into low-rise and high-rise zones — confirm with a lift consultant.</p>`:'')+(items.length>1?`<p class="note" style="margin-top:4px">Each change is tested on its own. Fixing reception sends people to the lifts sooner, so re-check the lifts after changing lanes.</p>`:'');
+}
+
+/* ---------- report section ---------- */
+function buildSimReportSection(num,s,format){
+  const sim=simulateMorning(s,null,SIM_RUNS,false);
+  const rows=sim.resources.map(res=>{
+    const g=simGrade(res);
+    return `<tr><td>${escapeHtml(res.name)}</td><td>${fmt(res.peak.p50,0)} (${fmt(res.peak.p10,0)}–${fmt(res.peak.p90,0)})</td><td>${fmtWait(res.mean.p50)}</td><td>${fmtWait(res.p95.p50)}</td><td>${fmt(res.over60.p50*100,0)}%</td><td>${res.backlog.start!=null?fmtClockSec(res.backlog.start)+'–'+fmtClockSec(res.backlog.end)+' ('+Math.round(res.backlog.minutes)+' min)':'none'}</td><td><span class="rptBadge ${g}">${{green:'GOOD',amber:'MARGINAL',red:'POOR'}[g]}</span></td></tr>`;
+  }).join('');
+  const series=sim.resources.map((res,i)=>({name:res.name,color:SIM_COLORS[i%SIM_COLORS.length],p10:res.queue.p10,p50:res.queue.p50,p90:res.queue.p90}));
+  const chart = format==='pdf' ? `<div style="margin:6px 0 4px">${embedSvgChart(drawSimLines,{minutes:sim.minutes,series,width:640,height:190,yTitle:'people queuing'})}</div><p style="font-size:10.5px;color:#6b7280">${sim.resources.map((r,i)=>`<span style="color:${SIM_COLORS[i%SIM_COLORS.length]}">■</span> ${escapeHtml(r.name)}`).join(' &nbsp; ')} — line: typical morning; shading: 8 in 10 mornings.</p>` : '';
+  let what='';
+  try{ const items=simWhatIfs(sim); what=items.length?`<p><b>What would help:</b> ${items.map(it=>`${escapeHtml(it.one.change)} — ${it.label} ${fmtWait(it.one.before)} → ${fmtWait(it.one.after)}. ${escapeHtml(it.need.change)}${it.need.after!=null?' — '+it.label+' '+fmtWait(it.need.after):''}.`).join(' ')}</p>`:''; }catch(e){}
+  return `<h2>${num}. Morning Peak Simulation</h2>
+    <p>${SIM_RUNS} simulated mornings, every person tracked through reception and the lift banks second by second (${escapeHtml(SERVICE_VARIABILITY[s.simServiceVar||'typical'].label)} turnstile variability; cars depart at ${fmt(simLoadFactor(s)*100,0)}% load or after ${SIM_DWELL_SEC} s). Waits are measured over each resource\u2019s busiest hour. Values are the typical morning, with the 8-in-10 range in brackets.</p>
+    ${chart}
+    <table class="rptTable"><tr><th>Resource</th><th>Longest queue (people)</th><th>Average wait (busiest hour)</th><th>95% wait under</th><th>Waiting &gt; 1 min</th><th>Backlog window</th><th>Rating</th></tr>${rows}</table>
+    ${what}
+    <p style="font-size:10.5px;color:#6b7280">Ratings: reception on the 95th-percentile wait (≤1 min good, ≤2 min marginal); lifts on average waiting time and 95th-percentile wait (good: ≤30 s and ≤90 s; marginal: ≤60 s and ≤3 min), all over the busiest hour. Arrival period only; down-peak, interfloor and lunch traffic are not simulated.</p>`;
+}
+
 function renderTab1(){
   const s=T1_STATE;
   const r=computeTab1(s);
+  updateTitleMeta();
   const dayProfile=r.dayProfile; // scaled per current Attendance Scenario — do not recompute from raw state
   const ov=analyzeOverlap(dayProfile.bins);
   const root=document.getElementById('t1results');
@@ -1990,6 +2698,8 @@ function renderTab1(){
       <p class="note" style="margin-top:8px">People arriving each day: ${fmt(dayProfile.PHV)} across ${dayProfile.multiShift? 'all shifts\u2019 peak hours':'the peak hour'}. Curve shape is a calibrated illustration, not raw badge data — the departure curve is drawn sharper than arrival because exits typically concentrate harder than entries.</p></div>
     <div class="card"><h4>Margin of Safety — all five checks</h4><div id="marginChartDiv" style="padding-top:6px"></div></div>
   </div>`;
+
+  html+=simPlaceholderHTML();
 
   html+=`<div class="twoCol">
     <div class="card">
@@ -2073,6 +2783,7 @@ function renderTab1(){
   </div>`;
 
   root.innerHTML=html;
+  scheduleSimRender();
 
   // charts (self-contained SVG/DIV — no external library)
   drawDualAreaChart(document.getElementById('arrivalSvg'),{bins:dayProfile.bins, width:620, height:250});
@@ -2336,18 +3047,29 @@ function makeAttendanceScenarioGroup(){ return makeAttendanceScenarioGroupFor(T1
 function makeIndustrySelector(){
   const wrap=document.createElement('div');
   wrap.className='panelGroup';
+  const isCustom=T1_STATE.industryPreset==='custom';
   wrap.innerHTML=`<h4>Scenario Presets</h4>
     <div class="field"><label>Industry Type</label><div class="fieldRow"><select id="industrySelect">
+      ${T1_STATE.industryPreset?'':'<option value="" selected>— Select an industry —</option>'}
       ${Object.entries(INDUSTRY_PRESETS).map(([k,v])=>`<option value="${k}" ${k===T1_STATE.industryPreset?'selected':''}>${v.label}</option>`).join('')}
+      <option value="custom" ${isCustom?'selected':''}>Custom — name your own</option>
     </select></div></div>
-    <div class="note" style="margin-top:2px">Picking a preset overwrites the fields it drives below (service rate, linger time, occupancy factors, code OLF) — every field stays individually editable after.</div>`;
+    ${isCustom?`<div class="field"><label>Industry name</label><div class="fieldRow"><input type="text" id="industryName" class="bankName" placeholder="e.g. Hospital, Pharma R&amp;D, Retail HQ" value="${escapeHtml(T1_STATE.customIndustryName||'')}"></div></div>`:''}
+    <div class="note" style="margin-top:2px">${isCustom
+      ? 'Custom keeps your current values. Set service rate, linger time, occupancy factors and code OLF below, and the attendance rates in Attendance Scenario.'
+      : 'Picking a preset fills the fields it drives below (service rate, linger time, occupancy factors, code OLF). Edit any of them and the label shows “(modified)”.'}</div>`;
   wrap.querySelector('#industrySelect').addEventListener('change',e=>{
-    const p=INDUSTRY_PRESETS[e.target.value];
-    T1_STATE.industryPreset=e.target.value;
-    T1_STATE.serviceRate=p.serviceRate; T1_STATE.lingerTime=p.lingerTime;
-    T1_STATE.carOcc=p.carOcc; T1_STATE.bikeOcc=p.bikeOcc; T1_STATE.codeOLF=p.codeOLF;
+    const key=e.target.value;
+    T1_STATE.industryPreset=key;
+    const p=INDUSTRY_PRESETS[key];
+    if(p){
+      T1_STATE.serviceRate=p.serviceRate; T1_STATE.lingerTime=p.lingerTime;
+      T1_STATE.carOcc=p.carOcc; T1_STATE.bikeOcc=p.bikeOcc; T1_STATE.codeOLF=p.codeOLF;
+    }
     refreshTab1Panel(); updateTitleMeta();
   });
+  const nameEl=wrap.querySelector('#industryName');
+  if(nameEl) nameEl.addEventListener('input',()=>{ T1_STATE.customIndustryName=nameEl.value; updateTitleMeta(); });
   return wrap;
 }
 
@@ -2357,6 +3079,14 @@ function applyShiftPresetAsSingle(state, key){
   if(!p){
     // No shift explicitly chosen — leave timing fields blank rather than silently assuming a preset.
     state.peakHourPct=null; state.phf=null; state.arrivalPeakTime=null; state.hoursToDeparturePeak=null;
+    return;
+  }
+  if(key==='custom'){
+    // Custom: keep whatever timing and peak values are already set; fill only blanks.
+    if(state.peakHourPct==null) state.peakHourPct=p.peakHourPct;
+    if(state.phf==null){ state.phf=p.phf; state.phfMode='direct'; }
+    if(state.arrivalPeakTime==null) state.arrivalPeakTime=p.arrivalPeakTime;
+    if(state.hoursToDeparturePeak==null) state.hoursToDeparturePeak=p.hoursToDeparturePeak;
     return;
   }
   state.peakHourPct=p.peakHourPct; state.phf=p.phf; state.phfMode='direct';
@@ -2379,7 +3109,10 @@ function makeShiftMixGroup(){
     sel.innerHTML=`<option value="" ${m.shiftKey?'':'selected'}>— Select a shift —</option>`+
       Object.entries(SHIFT_PRESETS).map(([k,v])=>`<option value="${k}" ${k===m.shiftKey?'selected':''}>${v.label}</option>`).join('');
     sel.addEventListener('change',()=>{
+      const prev=shiftTimes(T1_STATE.shiftMix[i],T1_STATE,T1_STATE.shiftMix.length===1);
       T1_STATE.shiftMix[i].shiftKey=sel.value;
+      if(sel.value==='custom'){ T1_STATE.shiftMix[i].arr=prev.arr; T1_STATE.shiftMix[i].dep=prev.dep%24; }
+      else { delete T1_STATE.shiftMix[i].arr; delete T1_STATE.shiftMix[i].dep; }
       if(T1_STATE.shiftMix.length===1) applyShiftPresetAsSingle(T1_STATE, sel.value);
       refreshTab1Panel(); updateTitleMeta();
     });
@@ -2407,6 +3140,29 @@ function makeShiftMixGroup(){
       fr.appendChild(rmBtn);
     }
     row.appendChild(fr);
+    if(m.shiftKey){
+      // Arrival-peak and departure-peak clock times for this shift — editable for every shift.
+      const t=shiftTimes(m,T1_STATE,!multi);
+      const times=document.createElement('div'); times.className='fieldRow shiftTimes';
+      times.innerHTML=`<label class="timeLbl">Arrive<input type="time" step="300" value="${hoursToClockInput(t.arr)}"></label>
+        <label class="timeLbl">Leave<input type="time" step="300" value="${hoursToClockInput(t.dep)}"></label>`;
+      const [arrIn,depIn]=times.querySelectorAll('input');
+      const apply=()=>{
+        const a=clockToHours(arrIn.value), d=clockToHours(depIn.value);
+        if(a==null||d==null) return;
+        let hrs=((d-a)%24+24)%24; if(hrs<0.25) hrs=0.25;
+        if(!multi){ T1_STATE.arrivalPeakTime=a; T1_STATE.hoursToDeparturePeak=hrs; }
+        else { T1_STATE.shiftMix[i].arr=a; T1_STATE.shiftMix[i].dep=(a+hrs)%24; }
+        renderTab1(); updateTitleMeta();
+      };
+      arrIn.addEventListener('change',apply); depIn.addEventListener('change',apply);
+      row.appendChild(times);
+      const cap=document.createElement('div'); cap.className='note guideCap';
+      const sp=SHIFT_PRESETS[m.shiftKey];
+      const edited=m.shiftKey!=='custom' && (Math.abs(t.arr-sp.arrivalPeakTime)>1e-6 || Math.abs(t.hrs-sp.hoursToDeparturePeak)>1e-6);
+      cap.textContent = edited ? 'Edited — preset is '+formatClock(sp.arrivalPeakTime)+'–'+formatClock(sp.arrivalPeakTime+sp.hoursToDeparturePeak) : 'Times of peak arrival and peak departure';
+      row.appendChild(cap);
+    }
     wrap.appendChild(row);
   });
 
@@ -2438,8 +3194,8 @@ function makeShiftMixGroup(){
 
   const note=document.createElement('div'); note.className='note'; note.style.marginTop='8px';
   note.textContent = multi
-    ? 'Multiple shifts combine on the Daily Traffic Profile chart below — each shift uses its own preset timing & PHF. Daily Timing and PHF Mode controls only apply when a single shift is configured.'
-    : 'Add another shift to model a multi-shift campus — arrival and departure curves combine automatically, and overlap between shifts is flagged as a common peak.';
+    ? 'Shifts combine on the Daily Traffic Profile below. Each shift keeps its own times above; peak-hour % and PHF come from its preset (Custom uses 60% and 0.70). Stagger the times to test a staggered start.'
+    : 'Add another shift to model a multi-shift campus or a staggered start — curves combine automatically, and overlap between shifts is flagged as a common peak.';
   wrap.appendChild(note);
 
   return wrap;
@@ -2699,11 +3455,13 @@ function makeThumbShiftSelector(){
     <div class="field"><label>Shift Type</label><div class="fieldRow"><select id="thumbShiftSelect">
       ${Object.entries(SHIFT_PRESETS).map(([k,v])=>`<option value="${k}" ${k===T2_STATE.shiftPreset?'selected':''}>${v.label}</option>`).join('')}
     </select></div></div>
-    <div class="note" style="margin-top:2px">Sets the thumb-rule % Peak Hour and % Busiest 15-min for this shift pattern.</div>`;
+    <div class="note" style="margin-top:2px">Sets the thumb-rule % Peak Hour, % Busiest 15-min and peak times for this shift. Custom keeps your own values.</div>`;
   wrap.querySelector('#thumbShiftSelect').addEventListener('change',e=>{
     const p=THUMB_SHIFT_PRESETS[e.target.value];
     T2_STATE.shiftPreset=e.target.value;
-    T2_STATE.peakHourPct=p.peakHourPct; T2_STATE.sub15Pct=p.sub15Pct;
+    if(p){ T2_STATE.peakHourPct=p.peakHourPct; T2_STATE.sub15Pct=p.sub15Pct; }
+    const sp=SHIFT_PRESETS[e.target.value];
+    if(sp && e.target.value!=='custom'){ T2_STATE.arrivalPeakTimeThumb=sp.arrivalPeakTime; T2_STATE.hoursToDeparturePeakThumb=sp.hoursToDeparturePeak; }
     refreshTab2Panel();
   });
   return wrap;
@@ -2711,15 +3469,11 @@ function makeThumbShiftSelector(){
 
 function updateTitleMeta(){
   const iEl=document.getElementById('metaIndustry'), sEl=document.getElementById('metaShift');
-  if(iEl) iEl.textContent = (INDUSTRY_PRESETS[T1_STATE.industryPreset]||{}).short || '—';
+  if(iEl) iEl.textContent = industryLabel(T1_STATE);
   if(sEl){
     const mix=T1_STATE.shiftMix||[];
-    if(mix.length<=1){
-      sEl.textContent = (SHIFT_PRESETS[T1_STATE.shiftPreset]||{}).short || '—';
-    } else {
-      const first=(SHIFT_PRESETS[mix[0].shiftKey]||{}).short || '—';
-      sEl.textContent = `${first} + ${mix.length-1} more`;
-    }
+    sEl.textContent = mix.length<=1 ? shiftMixLabel(T1_STATE) : `${shiftLabel(mix[0],T1_STATE,false)} + ${mix.length-1} more`;
+    sEl.title = shiftMixLabel(T1_STATE);
   }
 }
 
