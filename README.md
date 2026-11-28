@@ -16,6 +16,13 @@ lift lobbies, jump lifts and queue space. Live site:
 4. Where is the bottleneck? Are the jump lifts enough?
 5. Up to where should the queue area go on the plan?
 
+## How it works
+
+The app starts empty. A 6-step setup asks for the project, the method
+(Quick check or Detailed), the plan, the people and the building.
+No result shows until the required data is in; every other empty field
+shows a suggested value that is used only when you accept it.
+
 ## Folders
 
 ```
@@ -35,6 +42,8 @@ js/                     classic scripts, loaded in this order:
   plan.js               DXF / PDF / image plan: detect, mark, measure
   plan-sim.js           animated simulation on the plan
   demo.js               demo project + guided tour
+  wizard.js             start screen, 6-step setup, readiness rules
+  guide.js              diagrams for the Guide tab
   tab1.js, tab2.js      Parametric model and Thumb rule tabs
   app.js                inputs panel, tab wiring
 assets/sample-plans/    test plans (DXF, PDF, PNG)

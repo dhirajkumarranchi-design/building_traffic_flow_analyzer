@@ -1,5 +1,6 @@
 function renderTab1(){
   const s=T1_STATE;
+  if(!t1Ready(s)){ updateTitleMeta(); document.getElementById('t1results').innerHTML=notReadyHTML('tab1'); return; }
   const r=computeTab1(s);
   updateTitleMeta();
   const dayProfile=r.dayProfile; // scaled per current Attendance Scenario — do not recompute from raw state

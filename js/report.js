@@ -375,10 +375,12 @@ function buildScenarioDetailSectionTab2(sectionLabel,sr,s,format){
 }
 
 function exportPDF(tab){
+  if(!(tab==='tab1'?t1Ready():t2Ready())){ setSessionNote('Enter the project data first — the report needs real inputs.',true); return; }
   document.getElementById('printSheet').innerHTML = buildReportHTML(tab,'full','pdf');
   window.print();
 }
 function exportSummary(tab){
+  if(!(tab==='tab1'?t1Ready():t2Ready())){ setSessionNote('Enter the project data first — the report needs real inputs.',true); return; }
   document.getElementById('printSheet').innerHTML = buildReportHTML(tab,'summary','pdf');
   window.print();
 }

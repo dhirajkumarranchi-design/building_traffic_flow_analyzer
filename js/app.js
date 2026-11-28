@@ -416,7 +416,7 @@ function makeLiftBanksGroup(){
     box.appendChild(nameRow);
 
     box.appendChild(makeBankNumberField(bank,'passengerLifts','Passenger Elevators','lifts',0,30,1,undefined,8));
-    box.appendChild(makeBankNumberField(bank,'fireLifts','Fire Lifts (dual-mode)','lifts',0,10,1,undefined,2));
+    box.appendChild(makeBankNumberField(bank,'fireLifts','Fire Lifts (dual-mode)','lifts',0,10,1,undefined,0));
     box.appendChild(makeBankNumberField(bank,'carCapacity','Car Capacity','people',6,26,1,undefined,13));
 
     const rttModeField=document.createElement('div'); rttModeField.className='field';
@@ -554,6 +554,7 @@ function makeThumbShiftSelector(){
   wrap.className='panelGroup';
   wrap.innerHTML=`<h4>Scenario Preset</h4>
     <div class="field"><label>Shift Type</label><div class="fieldRow"><select id="thumbShiftSelect">
+      ${T2_STATE.shiftPreset?'':'<option value="" selected>— Select a shift —</option>'}
       ${Object.entries(SHIFT_PRESETS).map(([k,v])=>`<option value="${k}" ${k===T2_STATE.shiftPreset?'selected':''}>${v.label}</option>`).join('')}
     </select></div></div>
     <div class="note" style="margin-top:2px">Sets the thumb-rule % Peak Hour, % Busiest 15-min and peak times for this shift. Custom keeps your own values.</div>`;
@@ -616,6 +617,8 @@ document.querySelectorAll('.tabbtn').forEach(btn=>{
 });
 
 buildDocIllustrations();
+buildGuide();
 initTab1();
 initTab2();
+if(!/[?&]nostart\b/.test(location.search)) wizOpen();
 try{ if(localStorage.getItem('btfaDemoBannerHidden')==='1'){ const b=document.getElementById('demoBanner'); if(b) b.remove(); } }catch(e){}

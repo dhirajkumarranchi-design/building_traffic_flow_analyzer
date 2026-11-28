@@ -3,6 +3,7 @@
 ============================================================ */
 function renderTab2(){
   const s=T2_STATE;
+  if(!t2Ready(s)){ document.getElementById('t2results').innerHTML=notReadyHTML('tab2'); return; }
   const r=computeTab2(s);
   const root=document.getElementById('t2results');
 

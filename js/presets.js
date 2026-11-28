@@ -126,9 +126,9 @@ function getDefaultT1State(){
   const s={};
   T1_GROUPS.forEach(g=>g.fields.forEach(f=>s[f.key]=null));
   s.losTarget=LOS_SELECT_DEFAULT;
-  s.industryPreset='fsp_bfsi';
-  s.shiftPreset='general_india';
-  s.shiftMix=[{shiftKey:'general_india', pct:100}];
+  s.industryPreset='';
+  s.shiftPreset='';
+  s.shiftMix=[{shiftKey:'', pct:100}];
   s.liftBanks=[{
     name:'Main Passenger Bank', passengerLifts:null, fireLifts:null, carCapacity:null,
     rttMode:'direct', rtt:null, floors:null, floorHeight:null, carSpeed:null, doorTime:null,
@@ -159,11 +159,8 @@ function getDefaultT1State(){
   // Apply the default Industry/Shift selections to the fields they drive — a genuinely
   // selected configuration is real information, not a guess, so these start populated
   // (raw project facts like population, spaces, and areas remain correctly blank above).
-  const ip=INDUSTRY_PRESETS.fsp_bfsi, sp=SHIFT_PRESETS.general_india;
-  s.serviceRate=ip.serviceRate; s.lingerTime=ip.lingerTime;
-  s.carOcc=ip.carOcc; s.bikeOcc=ip.bikeOcc; s.codeOLF=ip.codeOLF;
-  s.peakHourPct=sp.peakHourPct; s.phf=sp.phf;
-  s.arrivalPeakTime=sp.arrivalPeakTime; s.hoursToDeparturePeak=sp.hoursToDeparturePeak;
+  // Nothing is pre-selected: industry and shift fill their fields only when the user picks them.
+  s.losTarget=null;
   return s;
 }
 let T1_STATE=getDefaultT1State();
@@ -199,9 +196,7 @@ const T2_GROUPS=[
 function getDefaultT2State(){
   const s={};
   T2_GROUPS.forEach(g=>g.fields.forEach(f=>s[f.key]=null));
-  s.shiftPreset='general_india';
-  s.peakHourPct=THUMB_SHIFT_PRESETS.general_india.peakHourPct;
-  s.sub15Pct=THUMB_SHIFT_PRESETS.general_india.sub15Pct;
+  s.shiftPreset='';
   s.projectName='';
   s.preparedFor='';
   s.preparedBy='';
@@ -249,8 +244,10 @@ function buildPanel(container,groups,state,onChange,extraFactory,topExtraFactory
       };
       const syncCaption=()=>{
         const v=state[f.key];
-        if(f.formatFn){ cap.textContent=f.formatFn(v==null?f.def:v)+(v==null?'  (guideline)':''); }
-        else if(v==null){ cap.textContent='Guideline: '+(f.dec?Number(f.def).toFixed(f.dec):f.def)+(f.unit?(' '+f.unit):''); }
+        if(f.formatFn&&v!=null){ cap.textContent=f.formatFn(v); }
+        else if(f.formatFn){ cap.innerHTML='Suggested: '+f.formatFn(f.def)+' <button type="button" class="useBtn">Use</button>'; cap.querySelector('.useBtn').onclick=()=>{ state[f.key]=f.def; syncAll(); onChange(); }; }
+        else if(v==null){ cap.innerHTML='Suggested: '+(f.dec?Number(f.def).toFixed(f.dec):f.def)+(f.unit?(' '+f.unit):'')+' <button type="button" class="useBtn">Use</button>';
+          cap.querySelector('.useBtn').onclick=()=>{ state[f.key]=f.def; syncAll(); onChange(); }; }
         else { cap.textContent=''; }
       };
       syncAll();

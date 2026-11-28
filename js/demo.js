@@ -34,9 +34,11 @@ function buildDemoT2(){
   return s;
 }
 function loadDemoProject(startTour){
+  if(typeof wizClose==="function") wizClose();
   if(typeof tourEnd==='function') tourEnd();
   replaceStateContents(T1_STATE,buildDemoT1(),getDefaultT1State);
   replaceStateContents(T2_STATE,buildDemoT2(),getDefaultT2State);
+  acceptAllSuggestions('tab1'); acceptAllSuggestions('tab2');
   refreshTab1Panel(); refreshTab2Panel(); updateTitleMeta();
   // the plan: lifts, turnstiles, lobby and entrance found automatically, then measured into Tab 01
   planLoadDXFText(planSampleDXF(),'Demo — Tower A ground floor.dxf');

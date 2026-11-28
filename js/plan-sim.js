@@ -63,6 +63,12 @@ function planSimStop(){ PSV.playing=false; if(PSV.raf) cancelAnimationFrame(PSV.
 function planScheduleSim(){
   const token=++PSV.token; planSimStop();
   const ans=document.getElementById('psAnswers'); if(!ans) return;
+  if(planReady()&&!t1Ready()){
+    PSV.sim=null; PSV.prep=null; psClearCanvas();
+    const pl=document.getElementById('psPlayer'); if(pl) pl.innerHTML='';
+    ans.innerHTML=`<div class="callout amber">The plan is ready. The simulation also needs the project data (headcount, industry, shift, lifts). <button type="button" class="exportBtn" onclick="wizOpen('detailed')">Open guided setup</button> <button type="button" class="exportBtn secondary" onclick="planApply()">Apply plan values first</button></div>`;
+    return;
+  }
   if(!planReady()){
     PSV.sim=null; PSV.prep=null;
     ['psTiles','psGauge','psChartWrap'].forEach(id=>{ const e=document.getElementById(id); if(e) e.innerHTML=''; });
