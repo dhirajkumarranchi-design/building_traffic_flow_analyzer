@@ -145,7 +145,7 @@ function renderTab1(){
         <tr><td>Round trip time (RTT)</td><td class="num">${fmt(br.rtt,0)} sec</td></tr>
         <tr><td>Population served</td><td class="num">${fmt(br.population,0)} ppl</td></tr>
         <tr><td>5-min handling capacity</td><td class="num">${fmt(br.hc5,1)}%</td></tr>
-        <tr><td>Interval</td><td class="num">${fmt(br.interval,1)} s</td></tr>
+        <tr><td>Interval ${codeTag(NBCS.lift.interval.ref,'draft')}</td><td class="num">${fmt(br.interval,1)} s · ${nbcsIntervalGrade(br.interval)}</td></tr>
         <tr class="hl"><td>HC5% margin</td><td class="num"><span class="badge ${marginBand(br.marginHC5Combined)}">${br.marginHC5Combined>=0?'+':''}${fmt(br.marginHC5Combined,1)}%</span></td></tr>
         <tr><td>Real-time arrival rate (λ) vs capacity</td><td class="num">${fmt(br.lambdaBank,1)} vs ${fmt(br.bankCapacity,1)} ppl/min</td></tr>
         <tr class="hl"><td>Real-time queue margin</td><td class="num"><span class="badge ${marginBand(br.marginRealtime)}">${br.marginRealtime>=0?'+':''}${fmt(br.marginRealtime,1)}%</span></td></tr>

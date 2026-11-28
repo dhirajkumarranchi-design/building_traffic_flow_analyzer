@@ -121,7 +121,7 @@ function designAnswers(s,sim,geom){
     } else {
       detail+=`<br><span class="muted">Jump lifts are not modelled. Turn them on under “Jump lifts &amp; turnstile clusters” if parking connects by shuttle lifts.</span>`;
     }
-    if(Jr) detail+=`<div class="codeNote"><b>Why jump lifts:</b> upper-floor lifts must end at the level of exit discharge; lifts that serve the basements must be separate. ${codeTag(NBCS.liftPlacement.ref,NBCS.liftPlacement.verified)}</div>`;
+    if(Jr) detail+=`<div class="codeNote"><b>Why jump lifts:</b> the code recommends a separate shuttle group from the basements to the main lobby, so that the main lift groups keep their capacity. ${codeTag(NBCS.liftPlacement.ref,'draft')}</div>`;
     A.push({n:4,q:'Where is the bottleneck? Are the jump lifts enough?',head,detail,grade:wg});
   }
   // Q5 — how far the queue reaches
