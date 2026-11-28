@@ -23,6 +23,7 @@ index.html              the app shell (open it in a browser — no build step)
 css/app.css             all styles
 js/                     classic scripts, loaded in this order:
   util.js               formatting, maths helpers
+  codes.js              NBCS 2026 values with clause numbers
   presets.js            industries, shifts, default inputs
   model.js              formula model (Tab 01)
   report.js             PDF / Word reports
@@ -37,7 +38,7 @@ js/                     classic scripts, loaded in this order:
   tab1.js, tab2.js      Parametric model and Thumb rule tabs
   app.js                inputs panel, tab wiring
 assets/sample-plans/    test plans (DXF, PDF, PNG)
-reference/building-codes/  upload NBC and other code documents here
+reference/building-codes/  NBCS 2026 values used, with clauses
 tests/                  engine validation (Erlang C, lift throughput)
 ```
 

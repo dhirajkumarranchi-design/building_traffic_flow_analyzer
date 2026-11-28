@@ -474,3 +474,8 @@ table.rptTable tr.rptHl td{font-weight:600;}
   .psStage .planSvg{height:min(58vh,380px);}
   .psLegend .muted{margin-left:0;}
 }
+
+/* code references */
+.codeTag{display:inline-block;font-size:10.5px;font-weight:500;color:var(--blueprint);background:var(--blueprint-tint);border-radius:999px;padding:1px 8px;margin-left:4px;white-space:nowrap;vertical-align:1px;}
+.codeTag.unverified{color:#7a5b1f;background:#fdf3e3;}
+.codeNote{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink-2);}

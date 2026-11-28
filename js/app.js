@@ -2,9 +2,12 @@
    INIT
 ============================================================ */
 const OLF_CLASSIFICATIONS=[
-  {value:'assembly', label:'Assembly — Standing/Waiting', sf:5},
-  {value:'business', label:'Business / Office Area (~1.4 sqm)', sf:15.07},
+  {value:'nbcs_concentrated', label:'NBCS Assembly — concentrated, no fixed seating (0.65 m²)', sf:nbcsSf(0.65), assembly:true},
+  {value:'nbcs_lounge', label:'NBCS Assembly — less concentrated / arrival lounge (1.40 m²)', sf:nbcsSf(1.40), assembly:true},
+  {value:'nbcs_business', label:'NBCS Business, Group E (7.1 m² net)', sf:nbcsSf(7.1), assembly:false},
+  {value:'assembly', label:'International (IBC) standing space (0.46 m²)', sf:5, assembly:true},
 ];
+const OLF_LEGACY={business:'nbcs_lounge'};
 function makeLOSSelectExtra(){
   const wrap=document.createElement('div');
   wrap.className='panelGroup';
@@ -14,10 +17,10 @@ function makeLOSSelectExtra(){
     </select></div></div>
     <div class="field"><label>Occupant Load Classification</label><div class="fieldRow"><select id="olfClassSelect">
       <option value="">— Select a classification —</option>
-      ${OLF_CLASSIFICATIONS.map(c=>`<option value="${c.value}" ${c.value===T1_STATE.olfClassification?'selected':''}>${c.label} (${c.sf} sf/person)</option>`).join('')}
+      ${OLF_CLASSIFICATIONS.map(c=>`<option value="${c.value}" ${c.value===(OLF_LEGACY[T1_STATE.olfClassification]||T1_STATE.olfClassification)?'selected':''}>${c.label} (${c.sf} sf/person)</option>`).join('')}
       <option value="custom">Custom — set Code Occupant Load Factor manually</option>
     </select></div>
-    <div class="note" style="margin-top:2px">Sets the Code Occupant Load Factor field above. A reception lobby may be classified either way depending on your jurisdiction — verify locally.</div></div>`;
+    <div class="note" style="margin-top:2px">Sets the Code Occupant Load Factor field above. ${NBCS.name} Part F, Table 2 (net area). A security lobby where people stand and queue is closest to “concentrated”. Confirm with the fire consultant.</div></div>`;
   wrap.querySelector('#losSelect').addEventListener('change',e=>{ T1_STATE.losTarget=parseFloat(e.target.value); renderTab1(); });
   wrap.querySelector('#olfClassSelect').addEventListener('change',e=>{
     T1_STATE.olfClassification=e.target.value;
@@ -31,14 +34,14 @@ function makeLOSSelectExtra(){
 function makeMetricEgressGroup(){
   const wrap=document.createElement('div');
   wrap.className='panelGroup';
-  const h=document.createElement('h4'); h.textContent='Metric Egress Check (mm/person)'; wrap.appendChild(h);
+  const h=document.createElement('h4'); h.textContent='Egress check — '+NBCS.name; wrap.appendChild(h);
   const enableField=document.createElement('div'); enableField.className='field';
-  enableField.innerHTML=`<label class="bypassLabel"><input type="checkbox" id="metricEgressChk" ${T1_STATE.metricEgressEnabled?'checked':''}> Add an NBC-style mm-per-person egress check</label>`;
+  enableField.innerHTML=`<label class="bypassLabel"><input type="checkbox" id="metricEgressChk" ${T1_STATE.metricEgressEnabled?'checked':''}> Egress check to ${NBCS.name} (mm per person)</label>`;
   wrap.appendChild(enableField);
 
   if(T1_STATE.metricEgressEnabled){
     const note=document.createElement('div'); note.className='note'; note.style.margin='2px 0 8px';
-    note.textContent='Occupant load (lobby area ÷ Code OLF, floored to whole persons) is checked against staircase and corridor/door width factors, rounded up to the nearest 500mm module, with a 2m minimum at reception level. Available widths are optional — leave blank to see required widths only.';
+    note.textContent='Occupant load (lobby area ÷ occupant load factor) × mm per person (Part F, Table 3), rounded up to half-units of 250 mm (cl. 4.4.2.3(b)), and not less than the minimum widths of cl. 4.4.2.4.1(b) and 4.4.2.4.3.2(e). Turnstiles, lifts and escalators do not count as exit width (cl. 4.2.14). Available widths are optional.';
     wrap.appendChild(note);
     wrap.appendChild(makeInlineNumberField({key:'stairWidthFactor',label:'Staircase Width Factor',unit:'mm/person',min:6,max:16,step:0.5,guide:10}));
     wrap.appendChild(makeInlineNumberField({key:'corridorWidthFactor',label:'Corridor / Door Width Factor',unit:'mm/person',min:4,max:10,step:0.5,guide:6.5}));
@@ -47,7 +50,7 @@ function makeMetricEgressGroup(){
     wrap.appendChild(makeInlineNumberField({key:'fireDoorWidth',label:'Fire Safety Door Width (optional, informational)',unit:'mm',min:500,max:3000,step:100,guide:1000}));
   } else {
     const note=document.createElement('div'); note.className='note'; note.style.marginTop='2px';
-    note.textContent='Off by default. The Egress Width Factor (in/person) check in Physical — space & egress still applies regardless.';
+    note.textContent='Off. The international Egress Width Factor (in/person) check in Physical — space & egress still applies.';
     wrap.appendChild(note);
   }
 

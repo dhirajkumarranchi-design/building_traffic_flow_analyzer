@@ -180,13 +180,16 @@ function computeTab1(rawS){
   if(rawS.metricEgressEnabled){
     const stairFactor=rawS.stairWidthFactor??10;
     const corridorFactor=rawS.corridorWidthFactor??6.5;
-    const round500=(mm)=>Math.max(Math.ceil(mm/500)*500, 2000);
-    const requiredStairWidth=round500(occupantLoadMax*stairFactor);
-    const requiredCorridorWidth=round500(occupantLoadMax*corridorFactor);
+    const cls=(typeof OLF_CLASSIFICATIONS!=='undefined')?OLF_CLASSIFICATIONS.find(c=>c.value===(OLF_LEGACY[rawS.olfClassification]||rawS.olfClassification)):null;
+    const isAssembly=cls?cls.assembly:true, E=NBCS.exit;
+    const minStair=isAssembly&&occupantLoadMax>=E.assemblySmallPersons?E.minStairAssemblyMm:E.minStairMm;
+    const minDoor=isAssembly?E.minDoorAssemblyMm:E.minDoorMm;
+    const requiredStairWidth=Math.max(nbcsRoundWidth(occupantLoadMax*stairFactor),minStair);
+    const requiredCorridorWidth=Math.max(nbcsRoundWidth(occupantLoadMax*corridorFactor),minDoor);
     const availStair=rawS.availableStairWidth, availCorr=rawS.availableCorridorWidth;
     const marginStair = availStair!=null ? ((availStair-requiredStairWidth)/availStair)*100 : null;
     const marginCorr = availCorr!=null ? ((availCorr-requiredCorridorWidth)/availCorr)*100 : null;
-    metricEgress={stairFactor,corridorFactor,requiredStairWidth,requiredCorridorWidth,availStair,availCorr,marginStair,marginCorr,fireDoorWidth:rawS.fireDoorWidth};
+    metricEgress={minStair,minDoor,isAssembly,stairFactor,corridorFactor,requiredStairWidth,requiredCorridorWidth,availStair,availCorr,marginStair,marginCorr,fireDoorWidth:rawS.fireDoorWidth};
   }
 
   // Vertical transport — one or more independent lift banks (main passenger, basement jump lift, ...)

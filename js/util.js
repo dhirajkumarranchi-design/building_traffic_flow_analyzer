@@ -265,6 +265,6 @@ function buildDocIllustrations(){
     <rect x="380" y="30" width="340" height="90" fill="#f7f8fa" stroke="#e5e7eb"/>
     <text x="550" y="55" font-size="12" text-anchor="middle" fill="#111827" font-weight="700">HC5% = 100·L·CC·300 ÷ (RTT·Pop)</text>
     <text x="550" y="78" font-size="11" text-anchor="middle" fill="#111827">Interval = RTT ÷ L</text>
-    <text x="550" y="100" font-size="10" text-anchor="middle" fill="#6b7280">target HC5 ≈ 11–17% · target interval ≤ 30s</text>
+    <text x="550" y="100" font-size="10" text-anchor="middle" fill="#6b7280">NBCS 2026 (5A): HC5 12–15% · interval ≤ 30 s</text>
   </svg>`;
 }

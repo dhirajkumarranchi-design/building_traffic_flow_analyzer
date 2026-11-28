@@ -66,7 +66,8 @@ function designAnswers(s,sim,geom){
     const head = okAll ? `Yes — ${fmt(M.rec.c)} lane${M.rec.c>1?'s are':' is'} enough` : `No — ${escapeHtml(worst.g.name)} is short`;
     const detail = rows.map(x=>`${G.length>1?escapeHtml(x.g.name.replace('Turnstiles — ',''))+': ':''}${x.g.lanes} lanes, 95% wait under ${fmtWait(x.g.p95.p50)}, minimum for “Good”: <b>${x.need??'more than +40'} lane${x.need===1?'':'s'}</b>`).join('<br>')
       + `<br><span class="muted">Peak 15-min demand ${fmt(lam,0)} people/min against ${fmt(cap,0)}/min capacity (${fmt(util,0)}% busy).</span>`;
-    A.push({n:1,q:'Are the turnstiles / speed gates enough for this crowd?',head,detail,grade:worst.grade});
+    const codeNote=`<div class="codeNote"><b>Code:</b> turnstiles do not count as exit width; a hinged door of the required width must be within 3 m of them; they must open on fire alarm, power loss or manual release. ${codeTag(NBCS.turnstile.ref)}</div>`;
+    A.push({n:1,q:'Are the turnstiles / speed gates enough for this crowd?',head,detail:detail+codeNote,grade:worst.grade});
   }
   // Q2 — queue space needed (design = 8-in-10 worst morning)
   const zones=[];
@@ -120,6 +121,7 @@ function designAnswers(s,sim,geom){
     } else {
       detail+=`<br><span class="muted">Jump lifts are not modelled. Turn them on under “Jump lifts &amp; turnstile clusters” if parking connects by shuttle lifts.</span>`;
     }
+    if(Jr) detail+=`<div class="codeNote"><b>Why jump lifts:</b> upper-floor lifts must end at the level of exit discharge; lifts that serve the basements must be separate. ${codeTag(NBCS.liftPlacement.ref,NBCS.liftPlacement.verified)}</div>`;
     A.push({n:4,q:'Where is the bottleneck? Are the jump lifts enough?',head,detail,grade:wg});
   }
   // Q5 — how far the queue reaches

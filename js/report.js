@@ -208,7 +208,7 @@ function buildReportHTML(tab,mode,format){
         <tr><td>Arrival Peak / Departure Peak</td><td>${formatClock(dp.start)} / ${formatClock(dp.end)}</td></tr>
         <tr><td>Reception Lanes / Service Rate</td><td>${fmt(s.lanes)} lanes @ ${fmt(s.serviceRate)} ppl/min</td></tr>
         <tr><td>Reception Lobby Area</td><td>${fmt(s.lobbyArea)} sf</td></tr>
-        <tr><td>Code Occupant Load Factor</td><td>${fmt(s.codeOLF,2)} sf/person${OLF_CLASSIFICATIONS.find(c=>c.value===s.olfClassification)?' ('+OLF_CLASSIFICATIONS.find(c=>c.value===s.olfClassification).label+')':''}</td></tr>
+        <tr><td>Code Occupant Load Factor</td><td>${fmt(s.codeOLF,2)} sf/person${(()=>{const c=OLF_CLASSIFICATIONS.find(c=>c.value===(OLF_LEGACY[s.olfClassification]||s.olfClassification)); return c?' ('+c.label+', NBCS 2026 Part F Table 2)':'';})()}</td></tr>
         <tr><td>Available Egress Width</td><td>${fmt(s.availableEgressWidth)} in</td></tr>
         ${r.bankResults.map((br,bi)=>`<tr><td>Lift Bank: ${escapeHtml(br.name)}</td><td>${fmt(br.totalLifts)} lifts, RTT ${fmt(br.rtt,0)}s, serving ${fmt(br.population,0)} ppl${(s.liftBanks&&s.liftBanks[bi]&&s.liftBanks[bi].walkSec!=null)?`, ${fmt(s.liftBanks[bi].walkSec)} s walk from the turnstiles`:''}</td></tr>`).join('')}
         ${s.planApplied?`<tr><td>Floor plan</td><td>Lanes, lobby area, lift banks and walk times measured from ${escapeHtml(s.planApplied.name||'the plan')}</td></tr>`:''}

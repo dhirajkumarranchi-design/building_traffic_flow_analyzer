@@ -4,11 +4,11 @@
    field remains individually editable afterward.
 ============================================================ */
 const INDUSTRY_PRESETS={
-  fsp_bfsi:      {label:'FSP / BFSI GCC',              short:'FSP / BFSI GCC',      serviceRate:15, lingerTime:150, carOcc:1.15, bikeOcc:1.05, codeOLF:5, avgAttendancePct:75, peakAttendancePct:85},
-  it_tech:       {label:'IT / Tech Services',           short:'IT / Tech Services',  serviceRate:20, lingerTime:90,  carOcc:1.15, bikeOcc:1.05, codeOLF:5, avgAttendancePct:70, peakAttendancePct:88},
+  fsp_bfsi:      {label:'FSP / BFSI GCC',              short:'FSP / BFSI GCC',      serviceRate:15, lingerTime:150, carOcc:1.15, bikeOcc:1.05, codeOLF:7, avgAttendancePct:75, peakAttendancePct:85},
+  it_tech:       {label:'IT / Tech Services',           short:'IT / Tech Services',  serviceRate:20, lingerTime:90,  carOcc:1.15, bikeOcc:1.05, codeOLF:7, avgAttendancePct:70, peakAttendancePct:88},
   manufacturing: {label:'Manufacturing / Plant',         short:'Manufacturing / Plant',serviceRate:10, lingerTime:180, carOcc:1.20, bikeOcc:1.15, codeOLF:7, avgAttendancePct:85, peakAttendancePct:95},
-  corporate_hq:  {label:'Corporate HQ / Mixed-Use',      short:'Corporate HQ',        serviceRate:12, lingerTime:200, carOcc:1.10, bikeOcc:1.00, codeOLF:5, avgAttendancePct:65, peakAttendancePct:80},
-  coworking:     {label:'Co-working / Flex Campus',      short:'Co-working / Flex',   serviceRate:18, lingerTime:100, carOcc:1.05, bikeOcc:1.00, codeOLF:5, avgAttendancePct:60, peakAttendancePct:90},
+  corporate_hq:  {label:'Corporate HQ / Mixed-Use',      short:'Corporate HQ',        serviceRate:12, lingerTime:200, carOcc:1.10, bikeOcc:1.00, codeOLF:7, avgAttendancePct:65, peakAttendancePct:80},
+  coworking:     {label:'Co-working / Flex Campus',      short:'Co-working / Flex',   serviceRate:18, lingerTime:100, carOcc:1.05, bikeOcc:1.00, codeOLF:7, avgAttendancePct:60, peakAttendancePct:90},
 };
 const ATTENDANCE_SCENARIOS={
   day0:{label:'Day 0 — Design / Max Capacity', pct:100, desc:'Full designed headcount present — the hard upper bound every system must never fail against.'},
@@ -115,7 +115,7 @@ const T1_GROUPS=[
  ]},
  {name:'Physical — space &amp; egress', fields:[
    {key:'lobbyArea',label:'Reception Lobby Area',unit:'sf',min:500,max:100000,step:500,def:5000},
-   {key:'codeOLF',label:'Code Occupant Load Factor',unit:'sf/person',min:2,max:20,step:0.01,def:5,dec:2},
+   {key:'codeOLF',label:'Code Occupant Load Factor',unit:'sf/person',min:2,max:80,step:0.01,def:7,dec:2},
    {key:'egressWidthFactor',label:'Egress Width Factor',unit:'in/person',min:0.15,max:0.3,step:0.01,def:0.20,dec:2},
    {key:'availableEgressWidth',label:'Available Clear Egress Width',unit:'inches',min:24,max:400,step:6,def:180},
  ]},
@@ -142,13 +142,13 @@ function getDefaultT1State(){
   s.attendanceScenario='day2'; // 'day0'|'day1'|'day2'
   s.avgAttendancePct=null;
   s.peakAttendancePct=null;
-  s.metricEgressEnabled=false;
+  s.metricEgressEnabled=true;
   s.stairWidthFactor=null;
   s.corridorWidthFactor=null;
   s.availableStairWidth=null;
   s.availableCorridorWidth=null;
   s.fireDoorWidth=null;
-  s.olfClassification='';
+  s.olfClassification='nbcs_concentrated';
   s.simServiceVar='typical';
   s.simLoadFactor=80;
   s.customIndustryName='';
