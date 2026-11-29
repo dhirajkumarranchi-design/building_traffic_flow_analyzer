@@ -37,6 +37,7 @@ function t1Suggestions(s){
   const out=[];
   T1_GROUPS.forEach(g=>g.fields.forEach(f=>{
     if(s[f.key]!=null||['population','lanes','lobbyArea'].includes(f.key)) return;
+    if(f.key==='serviceRate'){ const g=GATE_TYPES[s.gateType]||GATE_TYPES.speedgate; out.push({label:'Turnstile flow per lane — '+g.label.toLowerCase()+(s.gateType?'':' (assumed)'),value:g.plan,unit:f.unit,apply:()=>{ s.serviceRate=g.plan; }}); return; }
     if(f.key==='carSpaces'||f.key==='bikeSpaces'){ out.push({label:f.label+' (none entered)',value:0,unit:f.unit,apply:()=>{ s[f.key]=0; }}); return; }
     out.push({label:f.label,value:f.def,unit:f.unit,apply:()=>{ s[f.key]=f.def; }});
   }));
@@ -53,7 +54,7 @@ function t1Suggestions(s){
     const add=(k,label,unit,v)=>{ if(b[k]==null) out.push({label:n+': '+label,value:v,unit,apply:()=>{ b[k]=v; }}); };
     add('fireLifts','fire lifts (counted as passenger cars)','lifts',0);
     add('targetHC5','target HC5','%',BANK_GUIDES.targetHC5);
-    if(b.rttMode==='derived'){ add('floorHeight','floor height','m',BANK_GUIDES.floorHeight); add('carSpeed','car speed','m/s',liftSpeedFor(b.floors)); add('doorTime','door time per stop','s',BANK_GUIDES.doorTime); }
+    if(b.rttMode==='derived'){ add('floorHeight','floor height','m',BANK_GUIDES.floorHeight); add('carSpeed','car speed (travel time ≤ 30 s, NBCS 5A Table 6)','m/s',liftSpeedFor(b.floors,b.floorHeight)); add('doorTime','door time per stop','s',BANK_GUIDES.doorTime); }
     if((!b.popMode||b.popMode==='pct')&&b.popPct==null) add('popPct','share of headcount','%',Math.round(1000/Math.max(pctBanks.length,1))/10);
   });
   return out;
@@ -78,7 +79,8 @@ function t2Suggestions(s){
   return out;
 }
 function t2Ready(s){ s=s||T2_STATE; return !t2Required(s).length && !t2Suggestions(s).length; }
-function liftSpeedFor(floors){ const f=floors||12; return f<=6?1.0:f<=12?1.5:f<=20?2.0:2.5; }
+/* smallest standard speed that keeps the travel time to the top at or below 30 s (NBCS 5A Table 6, middle of "Good") */
+function liftSpeedFor(floors,floorH){ const f=floors||12; return STD_SPEEDS.find(v=>liftTravelTime(f,floorH,v)<=LIFT_TRAVEL.target)||STD_SPEEDS[STD_SPEEDS.length-1]; }
 
 /* ---------- empty state shown instead of results ---------- */
 function notReadyHTML(tab){
@@ -253,6 +255,7 @@ function wizBuildingHTML(){
   return `<h3>5 · Building</h3><p class="wizLead">${PLAN.src&&PLAN.markers.banks.length?'Filled from your plan — check and correct.':'The counts and areas you have now.'}</p>
     <div class="wizGrid2">
       <label class="wizField">Turnstile lanes${s.gateClustersOn?' (all clusters)':''}<input type="number" min="1" data-n="lanes" value="${s.lanes??''}"></label>
+      <label class="wizField">Gate type<select data-sel="gate"><option value="">— Select —</option>${Object.entries(GATE_TYPES).map(([k,v])=>`<option value="${k}" ${k===s.gateType?'selected':''}>${v.label}</option>`).join('')}</select><small>${GATE_TYPES[s.gateType]?`Makers: ${GATE_TYPES[s.gateType].maker}/min per lane · planning ${GATE_TYPES[s.gateType].plan}/min`:'Sets the flow per lane'}</small></label>
       <label class="wizField">Lobby area (m²)<input type="number" min="1" data-m2="lobbyArea" value="${s.lobbyArea!=null?Math.round(s.lobbyArea/SF):''}"><small>${s.lobbyArea!=null?fmt(s.lobbyArea)+' sf':'The space between the entrance and the lift lobbies'}</small></label>
     </div>
     <h5>Lift banks <button type="button" class="linkBtn" id="wizAddBank">+ add a bank</button></h5>
@@ -301,6 +304,7 @@ function wizWire(el){
     const v=sel.value, k=sel.dataset.sel;
     if(k==='industry'){ s1.industryPreset=v; const p=INDUSTRY_PRESETS[v]; if(p){ INDUSTRY_DRIVEN_KEYS.forEach(key=>{ s1[key]=p[key]; }); s1.avgAttendancePct=p.avgAttendancePct; s1.peakAttendancePct=p.peakAttendancePct; } }
     if(k==='shift'){ if(v){ s1.shiftMix=[{shiftKey:v,pct:100}]; applyShiftPresetAsSingle(s1,v); const tp=THUMB_SHIFT_PRESETS[v], sp=SHIFT_PRESETS[v]; s2.shiftPreset=v; if(tp){ s2.peakHourPct=tp.peakHourPct; s2.sub15Pct=tp.sub15Pct; } if(sp){ s2.arrivalPeakTimeThumb=sp.arrivalPeakTime; s2.hoursToDeparturePeakThumb=sp.hoursToDeparturePeak; } } else { s1.shiftMix=[{shiftKey:'',pct:100}]; s2.shiftPreset=''; } }
+    if(k==='gate'){ s1.gateType=v; const g=GATE_TYPES[v]; s1.serviceRate=g?g.plan:null; const sm=sel.parentNode.querySelector('small'); if(sm) sm.textContent=g?`Makers: ${g.maker}/min per lane · planning ${g.plan}/min`:'Sets the flow per lane'; }
     if(k==='scenario'){ s1.attendanceScenario=v; s2.attendanceScenario=v; }
     live();
   });

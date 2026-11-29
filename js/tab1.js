@@ -144,6 +144,7 @@ function renderTab1(){
         <tr><th>Metric</th><th class="num">Value</th></tr>
         <tr><td>Total lifts (passenger + fire)</td><td class="num">${fmt(br.totalLifts)}</td></tr>
         <tr><td>Round trip time (RTT)</td><td class="num">${fmt(br.rtt,0)} sec</td></tr>
+        ${(()=>{ const b=s.liftBanks[bi]; if(!b||b.rttMode!=='derived'||b.floors==null||b.carSpeed==null) return ''; const t=liftTravelTime(b.floors,b.floorHeight,b.carSpeed); return `<tr><td>Travel time to the top floor ${codeTag(LIFT_TRAVEL.ref,'draft')}</td><td class="num">≈ ${fmt(t,0)} s · ${liftTravelGrade(t)}</td></tr>`; })()}
         <tr><td>Population served</td><td class="num">${fmt(br.population,0)} ppl</td></tr>
         <tr><td>5-min handling capacity</td><td class="num">${fmt(br.hc5,1)}%</td></tr>
         <tr><td>Interval ${codeTag(NBCS.lift.interval.ref,'draft')}</td><td class="num">${fmt(br.interval,1)} s · ${nbcsIntervalGrade(br.interval)}</td></tr>

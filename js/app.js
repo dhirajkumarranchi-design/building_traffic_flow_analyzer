@@ -114,13 +114,13 @@ function makeIndustrySelector(){
     ${isCustom?`<div class="field"><label>Industry name</label><div class="fieldRow"><input type="text" id="industryName" class="bankName" placeholder="e.g. Hospital, Pharma R&amp;D, Retail HQ" value="${escapeHtml(T1_STATE.customIndustryName||'')}"></div></div>`:''}
     <div class="note" style="margin-top:2px">${isCustom
       ? 'Custom keeps your current values. Set service rate, linger time, occupancy factors and code OLF below, and the attendance rates in Attendance Scenario.'
-      : 'Picking a preset fills the fields it drives below (service rate, linger time, occupancy factors, code OLF). Edit any of them and the label shows “(modified)”.'}</div>`;
+      : 'Picking a preset fills the fields it drives below (linger time, occupancy factors, code OLF). The turnstile flow comes from the gate type. Edit any of them and the label shows “(modified)”.'}</div>`;
   wrap.querySelector('#industrySelect').addEventListener('change',e=>{
     const key=e.target.value;
     T1_STATE.industryPreset=key;
     const p=INDUSTRY_PRESETS[key];
     if(p){
-      T1_STATE.serviceRate=p.serviceRate; T1_STATE.lingerTime=p.lingerTime;
+      T1_STATE.lingerTime=p.lingerTime;
       T1_STATE.carOcc=p.carOcc; T1_STATE.bikeOcc=p.bikeOcc; T1_STATE.codeOLF=p.codeOLF;
     }
     refreshTab1Panel(); updateTitleMeta();
@@ -497,6 +497,7 @@ function makeLiftBanksGroup(){
 function makeTopBlocks(){
   const frag=document.createDocumentFragment();
   frag.appendChild(makeIndustrySelector());
+  frag.appendChild(makeGateTypeGroup());
   frag.appendChild(makeAttendanceScenarioGroup());
   frag.appendChild(makeShiftMixGroup());
   frag.appendChild(makePHFGroup());
@@ -504,6 +505,16 @@ function makeTopBlocks(){
   frag.appendChild(makeJumpClusterGroup());
   frag.appendChild(makeMetricEgressGroup());
   return frag;
+}
+
+function makeGateTypeGroup(){
+  const s=T1_STATE, g=GATE_TYPES[s.gateType];
+  const wrap=document.createElement('div'); wrap.className='group';
+  wrap.innerHTML=`<div class="groupTitle">Turnstile / speed gate type</div>
+    <select id="gateTypeSelect" class="industrySelect"><option value="">— Select —</option>${Object.entries(GATE_TYPES).map(([k,v])=>`<option value="${k}" ${k===s.gateType?'selected':''}>${v.label}</option>`).join('')}</select>
+    <div class="note">${g?`Makers state ${g.maker} people/min per lane. Suggested for planning: <b>${g.plan}</b> (${escapeHtml(g.src)}). ${GATE_NOTE}`:'Sets the suggested flow per lane, from makers’ published data.'}</div>`;
+  wrap.querySelector('#gateTypeSelect').addEventListener('change',e=>{ s.gateType=e.target.value; const ng=GATE_TYPES[s.gateType]; if(ng) s.serviceRate=ng.plan; refreshTab1Panel(); });
+  return wrap;
 }
 
 // Jump lifts (parking → GF) and turnstile clusters (one per lift bank).

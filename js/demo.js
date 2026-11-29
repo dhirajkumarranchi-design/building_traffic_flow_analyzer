@@ -9,7 +9,7 @@ function buildDemoT1(){
   Object.assign(s,{
     projectName:DEMO_NAME, preparedFor:'Demo client', preparedBy:'Building Traffic Flow Analyser',
     industryPreset:'custom', customIndustryName:'Tech & analytics campus (demo)',
-    serviceRate:ip.serviceRate, lingerTime:120, carOcc:1.2, bikeOcc:ip.bikeOcc, codeOLF:ip.codeOLF,
+    gateType:'speedgate', serviceRate:GATE_TYPES.speedgate.plan, lingerTime:120, carOcc:1.2, bikeOcc:ip.bikeOcc, codeOLF:ip.codeOLF,
     population:4000, carSpaces:620, bikeSpaces:540,
     availableEgressWidth:240,
     attendanceScenario:'day2', avgAttendancePct:70, peakAttendancePct:90,

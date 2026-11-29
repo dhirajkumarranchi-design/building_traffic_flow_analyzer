@@ -48,6 +48,7 @@ js/                     classic scripts, loaded in this order:
   app.js                inputs panel, tab wiring
 assets/sample-plans/    test plans (DXF, PDF, PNG)
 reference/building-codes/  NBCS 2026 values used, with clauses
+reference/equipment-data.md  gate throughput and lift speed sources
 tests/                  engine validation (Erlang C, lift throughput)
 ```
 

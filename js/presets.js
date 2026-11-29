@@ -42,7 +42,7 @@ const THUMB_SHIFT_PRESETS={
    industry and shift(s). A preset whose driven values were edited
    is shown as "(modified)"; edited shift times are shown explicitly.
 ============================================================ */
-const INDUSTRY_DRIVEN_KEYS=['serviceRate','lingerTime','carOcc','bikeOcc','codeOLF'];
+const INDUSTRY_DRIVEN_KEYS=['lingerTime','carOcc','bikeOcc','codeOLF']; // gate flow now comes from the gate type
 function industryLabel(s){
   if(s.industryPreset==='custom') return (s.customIndustryName||'').trim() || 'Custom industry';
   const p=INDUSTRY_PRESETS[s.industryPreset];
@@ -127,6 +127,7 @@ function getDefaultT1State(){
   T1_GROUPS.forEach(g=>g.fields.forEach(f=>s[f.key]=null));
   s.losTarget=LOS_SELECT_DEFAULT;
   s.industryPreset='';
+  s.gateType='';
   s.shiftPreset='';
   s.shiftMix=[{shiftKey:'', pct:100}];
   s.liftBanks=[{
