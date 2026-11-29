@@ -49,17 +49,13 @@ function simServiceSampler(rng,meanSec,cv){
 // up-peak structure RTT = 2·H·tv + (S+1)·ts + 2·P·tp, with exact expected stops S(P) and
 // highest reversal floor H(P), scaled so that RTT at 80% load equals the bank's RTT input.
 function simRttCurve(bank){
-  const N=Math.max(bank.floors??12,2), CC=bank.carCapacity??13;
-  const tv=(bank.floorHeight??3.6)/Math.max(bank.carSpeed??2.0,0.1), ts=bank.doorTime??8, tp=1.2;
-  const f=(P)=>{
-    let H=N; for(let i=1;i<N;i++) H-=Math.pow(i/N,P);
-    const S=N*(1-Math.pow(1-1/N,P));
-    return 2*H*tv+(S+1)*ts+2*P*tp;
-  };
+  const CC=liftCarCap(bank);
+  const f=(P)=>liftRtt(Object.assign({},bank,{floors:bank.floors??12}),P);
   const ref=f(CC*0.8), rttRef=Math.max(getBankRTT(bank),10);
   const cache=[];
   return (P)=>{ if(P<=0) return 0; if(cache[P]==null) cache[P]=rttRef*f(P)/ref; return cache[P]; };
 }
+function simMedian(a){ const b=a.slice().sort((x,y)=>x-y); return b.length?b[Math.floor(b.length/2)]:0; }
 function simLoadFactor(s){ return clamp((s.simLoadFactor??80)/100,0.4,1); }
 function simCV(s){ return (SERVICE_VARIABILITY[s.simServiceVar||'typical']||SERVICE_VARIABILITY.typical).cv; }
 
@@ -101,9 +97,10 @@ function buildSimModel(s,r,overrides){
   const banks=banksRaw.map((b,i)=>{
     const extra=(overrides.extraLifts&&overrides.extraLifts[i])||0;
     const cars=Math.max((b.passengerLifts??8)+(b.fireLifts??2)+extra,1);
-    const CC=b.carCapacity??13;
+    const CC=liftCarCap(b);
     const walk=(overrides.walk&&overrides.walk[i]!=null)?overrides.walk[i]:(b.walkSec??SIM_WALK_SEC);
-    return {name:b.name||('Bank '+(i+1)),cars,Pmax:Math.max(1,Math.floor(CC*lf+1e-9)),rtt:simRttCurve(b),feed:b.popMode==='carbike'?'carbike':'all',share:shares[i],walk};
+    return {name:b.name||('Bank '+(i+1)),cars,Pmax:Math.max(1,Math.floor(CC*lf+1e-9)),rtt:simRttCurve(b),feed:b.popMode==='carbike'?'carbike':'all',share:shares[i],walk,
+      esc:b.doubleDeck?{rate:b.escRate??ESC_RATE_DEFAULT,ride:2*(b.mezzRise??4.5)/ESC_SPEED+2}:null};
   });
   // turnstile clusters: one shared line, or one cluster per lift bank
   const meanSec=60/Math.max(eff.serviceRate,0.1), cv=simCV(s);
@@ -157,7 +154,9 @@ function runSimOnce(M,seed,record){
   const shareSum=M.banks.reduce((a,b)=>a+(b.feed==='carbike'?0:b.share),0);
   const pickBank=(weights)=>{ let tot=0; for(const w of weights) tot+=w; if(tot<=0) return -1; let u=rng()*tot; for(let i=0;i<weights.length;i++){ u-=weights[i]; if(u<0) return i; } return weights.length-1; };
   const shareW=M.banks.map(b=>b.feed==='carbike'?0:b.share);
-  const join=(bk,bi,tm,id)=>{ const tj=tm+bk.cfg.walk; bk.heap.push(tj,id); if(id>=0){ P.b[id]=bi; P.tL[id]=tj; } if(bk.dWS){ bk.dWS[idx(tm)]++; bk.dWE[idx(tj)]++; } };
+  const join=(bk,bi,tm,id)=>{ let tj=tm+bk.cfg.walk;
+    if(bk.cfg.esc&&rng()<0.5){ const st=Math.max(tj,bk.escFree||0); bk.escFree=st+60/bk.cfg.esc.rate; bk.escWaitMax=Math.max(bk.escWaitMax||0,st-tj); tj=st+bk.cfg.esc.ride; }
+    bk.heap.push(tj,id); if(id>=0){ P.b[id]=bi; P.tL[id]=tj; } if(bk.dWS){ bk.dWS[idx(tm)]++; bk.dWE[idx(tj)]++; } };
   // After the turnstiles: shared line → each share-based bank used with probability = its share (as before);
   // clusters → the person's bank was chosen when they picked the cluster.
   const route=(tm,id)=>{
@@ -267,7 +266,7 @@ function runSimOnce(M,seed,record){
   let allWaits=[], allAt=[]; if(clusters.length===1){ allWaits=clusters[0].waits; allAt=clusters[0].waitAt; } else clusters.forEach(c=>{ for(let i=0;i<c.waits.length;i++){ allWaits.push(c.waits[i]); allAt.push(c.waitAt[i]); } });
   return {endT, recQ, inSvc, linger, arrCum, recWaits:allWaits, recWaitAt:allAt, clusters,
     jump:J?{qlen:J.qlen.subarray(0,nUsed), waits:J.waits, waitAt:J.waitAt, trips:J.trips}:null,
-    banks:banks.map(bk=>({qlen:bk.qlen.subarray(0,nUsed), waits:bk.waits, waitAt:bk.waitAt, trips:bk.trips, walkers:walkers(bk)})),
+    banks:banks.map(bk=>({qlen:bk.qlen.subarray(0,nUsed), waits:bk.waits, waitAt:bk.waitAt, trips:bk.trips, walkers:walkers(bk), escWait:bk.escWaitMax||0})),
     persons:record?P:null};
 }
 
@@ -340,7 +339,7 @@ function simulateMorning(s,overrides,runs,record){
     resources.push(res); return res;
   };
   const gates=M.clusters.map((c,k)=>mk(c.name,'reception',x=>x.clusters[k].q,x=>x.clusters[k].waits,x=>x.clusters[k].waitAt,c.c,{lanes:c.c,idx:k,bank:c.bank}));
-  const banks=M.banks.map((b,i)=>mk(b.name,'lift',x=>x.banks[i].qlen,x=>x.banks[i].waits,x=>x.banks[i].waitAt,b.Pmax,{cars:b.cars,Pmax:b.Pmax,idx:i}));
+  const banks=M.banks.map((b,i)=>mk(b.name,'lift',x=>x.banks[i].qlen,x=>x.banks[i].waits,x=>x.banks[i].waitAt,b.Pmax,{cars:b.cars,Pmax:b.Pmax,idx:i,esc:b.esc,escWait:b.esc?simMedian(results.map(x=>x.banks[i].escWait)):null}));
   const jump=M.jump?mk('Jump lifts (parking levels)','jump',x=>x.jump.qlen,x=>x.jump.waits,x=>x.jump.waitAt,M.jump.Pmax,{cars:M.jump.cars,Pmax:M.jump.Pmax,share:M.jump.share}):null;
   // Representative morning for the animation: the run whose worst queue is the median one.
   let rep=null;

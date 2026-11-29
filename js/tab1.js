@@ -143,7 +143,9 @@ function renderTab1(){
       <table class="calcTable" style="margin-top:14px">
         <tr><th>Metric</th><th class="num">Value</th></tr>
         <tr><td>Total lifts (passenger + fire)</td><td class="num">${fmt(br.totalLifts)}</td></tr>
+        ${(()=>{ const b=s.liftBanks[bi]; return b&&b.rttMode==='derived'?`<tr><td colspan="2" class="note">${escapeHtml(liftSummary(b))}</td></tr>`:''; })()}
         <tr><td>Round trip time (RTT)</td><td class="num">${fmt(br.rtt,0)} sec</td></tr>
+        ${(()=>{ const b=s.liftBanks[bi]; if(!b||!b.doubleDeck) return ''; const rate=b.escRate??ESC_RATE_DEFAULT, need=br.lambdaBank/2; return `<tr><td>Escalator to the upper-deck lobby (half the people)</td><td class="num">${fmt(need,0)} of ${fmt(rate,0)}/min · <span class="badge ${need<rate*0.8?'green':need<rate?'amber':'red'}">${fmt(need/rate*100,0)}% busy</span></td></tr>`; })()}
         ${(()=>{ const b=s.liftBanks[bi]; if(!b||b.rttMode!=='derived'||b.floors==null||b.carSpeed==null) return ''; const t=liftTravelTime(b.floors,b.floorHeight,b.carSpeed); return `<tr><td>Travel time to the top floor ${codeTag(LIFT_TRAVEL.ref,'draft')}</td><td class="num">≈ ${fmt(t,0)} s · ${liftTravelGrade(t)}</td></tr>`; })()}
         <tr><td>Population served</td><td class="num">${fmt(br.population,0)} ppl</td></tr>
         <tr><td>5-min handling capacity</td><td class="num">${fmt(br.hc5,1)}%</td></tr>

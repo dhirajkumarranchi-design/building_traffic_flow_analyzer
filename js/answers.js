@@ -72,14 +72,17 @@ function designAnswers(s,sim,geom){
   // Q2 — queue space needed (design = 8-in-10 worst morning)
   const zones=[];
   G.forEach((g,k)=>zones.push({where:G.length>1?`In front of ${g.name.replace('Turnstiles — ','')} turnstiles`:'In front of the turnstiles',people:g.peak.p90,res:g,kind:'gate',k}));
-  B.forEach((b,i)=>zones.push({where:`${b.name} lift lobby`,people:b.peak.p90,res:b,kind:'bank',k:i}));
+  B.forEach((b,i)=>{ const lb=(s.liftBanks||[])[i]||{};
+    if(lb.doubleDeck){ zones.push({where:`${b.name} lower-deck lobby (ground)`,people:b.peak.p90/2,res:b,kind:'bank',k:i});
+      zones.push({where:`${b.name} upper-deck lobby (mezzanine)`,people:b.peak.p90/2,res:b,kind:'mezz',k:i,offPlan:true}); }
+    else zones.push({where:`${b.name} lift lobby`,people:b.peak.p90,res:b,kind:'bank',k:i}); });
   if(Jr) zones.push({where:'Jump-lift lobbies at the parking levels',people:Jr.peak.p90,res:Jr,kind:'jump',k:0,offPlan:true});
   zones.forEach(z=>{ z.m2=z.people*QUEUE_M2_PER_PERSON; });
   const gfNeed=zones.filter(z=>!z.offPlan).reduce((a,z)=>a+z.m2,0);
   {
     const detail=zones.map(z=>`${escapeHtml(z.where)}: <b>${fmt(z.people,0)} people → ${fmtArea(z.m2)}</b>`).join('<br>')
       +`<br><span class="muted">Peak queue on a busy morning (8 in 10 mornings are lower) × 1.25 m² per person (Fruin C/D 1.0 m² + 25% circulation).</span>`;
-    A.push({n:2,q:'How much space is needed to hold the waiting queue at peak?',head:`About ${fmt(gfNeed,0)} m² on the ground floor${Jr?`, plus ${fmt(zones[zones.length-1].m2,0)} m² at the parking levels`:''}`,detail,grade:null});
+    A.push({n:2,q:'How much space is needed to hold the waiting queue at peak?',head:`About ${fmt(gfNeed,0)} m² on the ground floor${zones.some(z=>z.kind==='mezz')?`, plus ${fmt(zones.filter(z=>z.kind==='mezz').reduce((a,z)=>a+z.m2,0),0)} m² at the mezzanine`:''}${Jr?`, plus ${fmt(zones.find(z=>z.kind==='jump').m2,0)} m² at the parking levels`:''}`,detail,grade:null});
   }
   // Q3 — is the current area enough?
   {
@@ -121,6 +124,9 @@ function designAnswers(s,sim,geom){
     } else {
       detail+=`<br><span class="muted">Jump lifts are not modelled. Turn them on under “Jump lifts &amp; turnstile clusters” if parking connects by shuttle lifts.</span>`;
     }
+    (s.liftBanks||[]).forEach((lb,i)=>{ const br=B[i]; if(!br) return;
+      if(lb.doubleDeck&&br.escWait!=null) detail+=`<br>${escapeHtml(br.name)} escalator to the upper-deck lobby: longest wait ${fmtWait(br.escWait)} (${fmt(lb.escRate??ESC_RATE_DEFAULT,0)} people/min).`;
+      if(lb.doubleDeck||lb.control==='dcs') detail+=`<br><span class="muted">${escapeHtml(br.name)}: ${lb.doubleDeck?'double-deck':''}${lb.doubleDeck&&lb.control==='dcs'?' + ':''}${lb.control==='dcs'?'destination control':''} is an approximate planning model — confirm with the lift maker's simulation.</span>`; });
     if(Jr) detail+=`<div class="codeNote"><b>Why jump lifts:</b> the code recommends a separate shuttle group from the basements to the main lobby, so that the main lift groups keep their capacity. ${codeTag(NBCS.liftPlacement.ref,'draft')}</div>`;
     A.push({n:4,q:'Where is the bottleneck? Are the jump lifts enough?',head,detail,grade:wg});
   }

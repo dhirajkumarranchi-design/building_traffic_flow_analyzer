@@ -432,11 +432,12 @@ function makeLiftBanksGroup(){
     } else {
       box.appendChild(makeBankNumberField(bank,'floors','Floors Served','floors',2,80,1,undefined,12));
       box.appendChild(makeBankNumberField(bank,'floorHeight','Floor Height','m',2.4,5,0.1,1,3.6));
-      box.appendChild(makeBankNumberField(bank,'carSpeed','Car Speed','m/s',0.5,8,0.1,1,2.0));
-      box.appendChild(makeBankNumberField(bank,'doorTime','Door Time per Stop','sec',4,14,0.5,1,8));
-      const rttVal=deriveRTT(bank);
+      box.appendChild(makeBankNumberField(bank,'carSpeed','Car Speed','m/s',0.4,10,0.1,1,2.0));
+      box.appendChild(makeBankLiftOptions(bank));
+      box.appendChild(makeBankNumberField(bank,'doorTime','Time per Stop (override)','sec',4,20,0.5,1,Math.round(liftStopTime(Object.assign({},bank,{doorTime:null}))*10)/10));
+      const rttVal=deriveRTT(bank), warn=liftSpeedWarning(bank);
       const readout=document.createElement('div'); readout.className='callout';
-      readout.innerHTML=`<b>Calculated RTT \u2248 ${fmt(rttVal,0)} sec</b><br><span class="note">RTT = 2\u00d7H\u00d7tv + (S+1)\u00d7ts + 2\u00d7P\u00d7tp \u2014 H = expected highest reversal floor, S = probable stops, tv = sec/floor, tp = 1.2 sec/passenger (fixed).</span>`;
+      readout.innerHTML=`<b>Calculated RTT \u2248 ${fmt(rttVal,0)} sec</b> ${codeTag('Part D, 5A cl. 4.2.5','draft')}<br><span class="note">RTT = 2\u00b7H\u00b7tv + (S+1)\u00b7(T\u2212tv) + 2\u00b7P\u00b7tp. T = doors + one-floor run (${fmt(liftStopTime(bank),1)} s), tp = 1.2 s. ${escapeHtml(liftSummary(bank))}.</span>${warn?`<br><span class="badTxt">${escapeHtml(warn)}</span>`:''}`;
       box.appendChild(readout);
     }
 
@@ -505,6 +506,24 @@ function makeTopBlocks(){
   frag.appendChild(makeJumpClusterGroup());
   frag.appendChild(makeMetricEgressGroup());
   return frag;
+}
+
+function makeBankLiftOptions(bank){
+  const d=document.createElement('div'); d.className='liftOpts';
+  const sel=(k,opts,cur)=>`<select data-lo="${k}">${opts.map(([v,l])=>`<option value="${v}" ${String(cur??'')===String(v)?'selected':''}>${l}</option>`).join('')}</select>`;
+  d.innerHTML=`<div class="field"><label>Lift type</label><div class="fieldRow">${sel('liftType',[['','— Select —'],...Object.entries(LIFT_TYPES).map(([k,t])=>[k,t.label+' ('+t.vmin+'–'+t.vmax+' m/s)'])],bank.liftType)}</div></div>
+    <div class="field"><label>Doors</label><div class="fieldRow">${sel('doorType',[['centre','Centre-opening'],['side','Side-opening']],bank.doorType||'centre')}${sel('doorWidth',DOOR_WIDTHS.map(w=>[w,w+' mm']),bank.doorWidth||1100)}</div></div>
+    <div class="field"><label>Control</label><div class="fieldRow">${sel('control',[['conventional','Conventional (up / down buttons)'],['dcs','Destination control (approx.)']],bank.control||'conventional')}</div></div>
+    <div class="field"><label class="chk"><input type="checkbox" data-lo="doubleDeck" ${bank.doubleDeck?'checked':''}> Double-deck cars (approx.)</label></div>
+    ${bank.doubleDeck?`<div class="field"><label>Mezzanine rise (m) · escalator flow (people/min)</label><div class="fieldRow"><input type="number" min="2" max="10" step="0.1" data-lo="mezzRise" value="${bank.mezzRise??4.5}"><input type="number" min="20" max="150" step="5" data-lo="escRate" value="${bank.escRate??ESC_RATE_DEFAULT}"></div><div class="note">Car capacity is per deck. Half the people ride the escalator to the upper-deck lobby.</div></div>`:''}`;
+  d.querySelectorAll('[data-lo]').forEach(el=>{
+    el.addEventListener('change',()=>{ const k=el.dataset.lo;
+      if(el.type==='checkbox') bank[k]=el.checked;
+      else if(['doorWidth','mezzRise','escRate'].includes(k)) bank[k]=el.value===''?null:parseFloat(el.value);
+      else bank[k]=el.value||(k==='liftType'?'':null);
+      refreshTab1Panel(); });
+  });
+  return d;
 }
 
 function makeGateTypeGroup(){

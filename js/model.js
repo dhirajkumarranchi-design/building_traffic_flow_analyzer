@@ -95,17 +95,7 @@ function getEffectivePHF(s){
    floor height, car speed, door time, and car capacity.
    RTT = 2·H·tv + (S+1)·ts + 2·P·tp   (simplified planning-stage form)
 ============================================================ */
-function deriveRTT(bank){
-  const N=Math.max(bank.floors??12,2);
-  const CC=bank.carCapacity??13;
-  const P=CC*0.8; // practical passengers per trip
-  const S=N*(1-Math.pow(1-1/N,P)); // expected probable stops
-  const H=N*0.8; // simplified expected highest reversal floor (planning-stage approximation)
-  const floorHeight=bank.floorHeight??3.6, carSpeed=bank.carSpeed??2.0, doorTime=bank.doorTime??8;
-  const tv=floorHeight/Math.max(carSpeed,0.1); // sec per floor
-  const tp=1.2; // sec per passenger, fixed
-  return 2*H*tv + (S+1)*doorTime + 2*P*tp;
-}
+function deriveRTT(bank){ return liftRtt(bank,liftCarCap(bank)*0.8); }
 function getBankRTT(bank){ return bank.rttMode==='derived' ? deriveRTT(bank) : (bank.rtt??120); }
 function getBankPopulation(bank,ctx){
   if(bank.popMode==='carbike') return ctx.carPeople+ctx.bikePeople;
@@ -118,7 +108,7 @@ function getBankLambda(bank,ctx){
   return ctx.lambdaTotal*((bank.popPct??100)/100);
 }
 function computeBank(bank,ctx){
-  const passengerLifts=bank.passengerLifts??8, fireLifts=bank.fireLifts??2, carCapacity=bank.carCapacity??13, targetHC5=bank.targetHC5??13;
+  const passengerLifts=bank.passengerLifts??8, fireLifts=bank.fireLifts??2, carCapacity=liftCarCap(bank), targetHC5=bank.targetHC5??13;
   const totalLifts=passengerLifts+fireLifts;
   const rtt=Math.max(getBankRTT(bank),10);
   const population=getBankPopulation(bank,ctx);

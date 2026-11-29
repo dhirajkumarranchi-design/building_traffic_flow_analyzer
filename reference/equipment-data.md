@@ -53,3 +53,41 @@ The results show the travel time and its Table 6 grade for each bank.
 | Passenger transfer time | 1.2 s per passenger | CIBSE Guide D practice (5A defines it but gives no number) |
 | Door time + one-floor flight per stop | 8 s suggested | Typical practice; enter the lift maker's value |
 | Floor height | 3.6 m suggested | Typical office floor |
+
+## Lift types, doors, control and double-deck (`js/lifts.js`)
+
+Round trip time, NBCS 2026 Part D 5A cl. 4.2.5 (CIBSE Guide D form):
+RTT = 2·H·tv + (S+1)·(T − tv) + 2·P·tp, where T = door open + door
+close + one-floor flight + start delay.
+
+| Lift type | Speed range | Acceleration / jerk / start delay | Note |
+|---|---|---|---|
+| Hydraulic | 0.4–1.0 m/s | 0.5 m/s² / 0.8 m/s³ / 1.0 s | About 2–6 floors; Bucher: up to 6 floors rarely justifies more than 0.63 m/s |
+| MRL traction | 1.0–3.0 m/s | 0.8 / 1.0 / 0.5 s | e.g. TK Elevator evolution 200: up to 3 m/s, 100 m |
+| Traction with machine room | 1.0–4.0 m/s | 1.0 / 1.2 / 0.5 s | |
+| High-speed gearless | 4.0–10.0 m/s | 1.2 / 1.5 / 0.5 s | |
+
+Acceleration, jerk and start delay are typical values, not code values.
+Flight time uses the three-case kinematic formula (rated speed reached /
+full acceleration only / jerk-limited) from R. Peters, *Lift
+Performance Time*.
+
+**Doors** (centre-opening): 800 mm 1.5 s open / 2.0 s close; 1,100 mm
+1.8 s / 2.9 s (Elevate automatic door selection, based on CIBSE Guide D
+Table 7.1); linear between. Side-opening doors: × 1.3 (planning
+assumption — confirm with the lift maker). A typed "time per stop"
+overrides the calculation.
+
+**Destination control (approximate):** each trip serves one sector of
+contiguous floors; one sector per about 3 cars. This gives about +20–25 %
+handling capacity for a typical office bank, within published claims
+(about +30 %, Wikipedia; grouping example 12.4 % → 23.8 % HC5, Elevator
+World).
+
+**Double-deck (approximate):** floors are paired (lower deck odd, upper
+deck even); car capacity is per deck; the round trip is divided by 0.85
+for unequal deck loads and extra dwell (planning allowance). Result:
+about 1.8 × the handling capacity of a single-deck car of the same size.
+Half the people ride an escalator to the upper-deck lobby: default flow
+75 people/min (75 % of 6,000 p/h for a 1,000 mm step at 0.5 m/s, TK
+Elevator data); ride time = 2 × rise ÷ 0.5 m/s + 2 s.

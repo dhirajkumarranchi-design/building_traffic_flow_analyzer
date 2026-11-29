@@ -54,7 +54,7 @@ function t1Suggestions(s){
     const add=(k,label,unit,v)=>{ if(b[k]==null) out.push({label:n+': '+label,value:v,unit,apply:()=>{ b[k]=v; }}); };
     add('fireLifts','fire lifts (counted as passenger cars)','lifts',0);
     add('targetHC5','target HC5','%',BANK_GUIDES.targetHC5);
-    if(b.rttMode==='derived'){ add('floorHeight','floor height','m',BANK_GUIDES.floorHeight); add('carSpeed','car speed (travel time ≤ 30 s, NBCS 5A Table 6)','m/s',liftSpeedFor(b.floors,b.floorHeight)); add('doorTime','door time per stop','s',BANK_GUIDES.doorTime); }
+    if(b.rttMode==='derived'){ add('floorHeight','floor height','m',BANK_GUIDES.floorHeight); add('carSpeed','car speed (travel time ≤ 30 s, NBCS 5A Table 6)','m/s',liftSpeedFor(b.floors,b.floorHeight,b.liftType)); if(!b.liftType) out.push({label:n+': lift type',value:LIFT_TYPES[LIFT_TYPE_DEFAULT].label,unit:'',apply:()=>{ b.liftType=LIFT_TYPE_DEFAULT; }}); }
     if((!b.popMode||b.popMode==='pct')&&b.popPct==null) add('popPct','share of headcount','%',Math.round(1000/Math.max(pctBanks.length,1))/10);
   });
   return out;
@@ -80,7 +80,9 @@ function t2Suggestions(s){
 }
 function t2Ready(s){ s=s||T2_STATE; return !t2Required(s).length && !t2Suggestions(s).length; }
 /* smallest standard speed that keeps the travel time to the top at or below 30 s (NBCS 5A Table 6, middle of "Good") */
-function liftSpeedFor(floors,floorH){ const f=floors||12; return STD_SPEEDS.find(v=>liftTravelTime(f,floorH,v)<=LIFT_TRAVEL.target)||STD_SPEEDS[STD_SPEEDS.length-1]; }
+function liftSpeedFor(floors,floorH,type){ const f=floors||12, t=LIFT_TYPES[type];
+  const v=STD_SPEEDS.find(x=>liftTravelTime(f,floorH,x)<=LIFT_TRAVEL.target)||STD_SPEEDS[STD_SPEEDS.length-1];
+  return t?clamp(v,t.vmin,t.vmax):v; }
 
 /* ---------- empty state shown instead of results ---------- */
 function notReadyHTML(tab){
@@ -264,9 +266,10 @@ function wizBuildingHTML(){
       <label>Passenger lifts<input type="number" min="1" data-b="${i}" data-bk="passengerLifts" value="${b.passengerLifts??''}"></label>
       <label>Car size<select data-b="${i}" data-bk="carCapacity"><option value="">—</option>${[8,10,13,16,20,24].map(p=>`<option value="${p}" ${b.carCapacity===p?'selected':''}>${p} persons · ${p*68} kg</option>`).join('')}</select></label>
       <label>Floors served<input type="number" min="1" data-b="${i}" data-bk="floors" value="${b.floors??''}"></label>
+      <label>Lift type<select data-b="${i}" data-bk="liftType" data-str="1"><option value="">—</option>${Object.entries(LIFT_TYPES).map(([k,t])=>`<option value="${k}" ${b.liftType===k?'selected':''}>${t.label}</option>`).join('')}</select></label>
       ${banks.length>1?`<button type="button" class="linkBtn" data-delbank="${i}" aria-label="Remove">✕</button>`:''}
     </div>`).join('')}</div>
-    <p class="note">The round trip time is calculated from the floors served (NBCS 5A method). You can type a measured round trip time later in the panel.</p>
+    <p class="note">The round trip time is calculated from the floors served, the lift type and the doors (NBCS 5A method). Door type, destination control and double-deck lifts are in the panel after setup.</p>
     <h5>Jump lifts (parking → ground floor)</h5>
     <div class="wizGrid2"><label class="wizField wizCheck"><input type="checkbox" id="wizJump" ${s.jumpEnabled?'checked':''}> The parking levels connect to the lobby by separate lifts</label>
       ${s.jumpEnabled?`<label class="wizField">Number of jump lifts<input type="number" min="1" data-n="jumpCars" value="${s.jumpCars??''}"></label>`:''}</div>`;
@@ -313,7 +316,7 @@ function wizWire(el){
   const np=el.querySelector('#wizNoPlan'); if(np) np.onclick=()=>{ WIZ.plan='none'; wizRender(); };
   // banks
   q('[data-bk]',i=>{ const ev=i.tagName==='SELECT'?'onchange':'oninput'; i[ev]=()=>{ const b=s1.liftBanks[+i.dataset.b], k=i.dataset.bk;
-    if(k==='name') b.name=i.value; else { const v=i.value===''?null:parseFloat(i.value); b[k]=isNaN(v)?null:v; }
+    if(k==='name'||i.dataset.str) b[k]=i.value; else { const v=i.value===''?null:parseFloat(i.value); b[k]=isNaN(v)?null:v; }
     if(k==='floors'){ b.rttMode='derived'; b.carSpeed=b.carSpeed??null; }
     live(); }; });
   const ab=el.querySelector('#wizAddBank'); if(ab) ab.onclick=()=>{ s1.liftBanks.push({name:'Bank '+(s1.liftBanks.length+1),passengerLifts:null,fireLifts:null,carCapacity:null,rttMode:'derived',rtt:null,floors:null,floorHeight:null,carSpeed:null,doorTime:null,popMode:'pct',popPct:null,customPop:null,bypassReception:false,targetHC5:WIZ.tenancy?TENANCY[WIZ.tenancy].hc5:null}); wizRender(); };

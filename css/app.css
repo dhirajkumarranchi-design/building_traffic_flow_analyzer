@@ -529,7 +529,7 @@ table.rptTable tr.rptHl td{font-weight:600;}
 .wizFound{margin-top:14px;background:var(--paper-3);border-radius:10px;padding:14px 16px;font-size:13px;}
 .wizFound ul{margin:8px 0;padding-left:4px;list-style:none;line-height:1.8;}
 .wizBanks{display:flex;flex-direction:column;gap:8px;}
-.wizBank{display:grid;grid-template-columns:1.3fr .7fr 1.3fr .8fr auto;gap:10px;align-items:end;border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px;}
+.wizBank{display:grid;grid-template-columns:1.1fr .6fr 1.2fr .7fr 1.3fr auto;gap:10px;align-items:end;border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px;}
 .wizBank input,.wizBank select{width:100%;min-width:0;box-sizing:border-box;}
 .wizBank>*{min-width:0;}
 .wizBank label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--ink-soft);}
@@ -612,3 +612,6 @@ table.rptTable tr.rptHl td{font-weight:600;}
 @media (max-width:900px){.gCard .losRow{grid-template-columns:repeat(3,1fr);}}
 .wizMain{min-height:0;}
 @media (max-width:760px){ .wizBack{padding:10px;} .wizBox:not(.wizStart){height:100%;} .wizMain{flex:1 1 auto;} }
+.liftOpts .fieldRow select+select{margin-left:6px;}
+.liftOpts .chk{display:flex !important;align-items:center;justify-content:flex-start !important;gap:8px;font-weight:500;}
+.liftOpts .fieldRow input+input{margin-left:6px;}
